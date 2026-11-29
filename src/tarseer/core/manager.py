@@ -84,6 +84,25 @@ class AppManager:
         with self._lock:
             self._checks[app_id] = CheckResult(release=release, checked_at=time.time())
 
+    def restore_cached_checks(self, checked_at: float) -> list[ManagedApp]:
+        """Use the releases saved on disk as results for the apps not checked this
+        session, as if found at `checked_at` (when the check that saved them
+        ran). Saves a new check after another process (the background one) just
+        did it. Returns the apps that still have no result."""
+        missing = []
+        for app in self.apps:
+            if self.last_check(app.id) is not None:
+                continue
+            release = self._release_cache.get(app.repo)
+            if release is None:
+                missing.append(app)
+                continue
+            with self._lock:
+                current = self._apps.get(app.id)
+                if current is not None and current.repo == app.repo and app.id not in self._checks:
+                    self._checks[app.id] = CheckResult(release=release, checked_at=checked_at)
+        return missing
+
     @property
     def updates(self) -> list[ManagedApp]:
         """Apps whose last check found a release other than the installed one."""
@@ -110,7 +129,7 @@ class AppManager:
         modified" reply uses one.
         Raises GitHubError if the limit can't be read."""
         count = len(self._apps) if apps is None else len(apps)
-        return github.get_rate_limit().remaining >= count + QUOTA_MARGIN
+        return github.get_remaining_requests() >= count + QUOTA_MARGIN
 
     def check_if_quota(self) -> dict[str, CheckResult] | None:
         """For unattended checks: check every app, or return None without

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tarseer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 11:36+0100\n"
+"POT-Creation-Date: 2026-11-29 14:02+0100\n"
 "PO-Revision-Date: 2026-11-25 09:31+0100\n"
 "Last-Translator: Davide Botter\n"
 "Language-Team: none\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "Tarseer"
 msgstr "Tarseer"
 
-#: data/io.github.davideb263.Tarseer.desktop.in:3 src/tarseer/main.py:191
+#: data/io.github.davideb263.Tarseer.desktop.in:3 src/tarseer/main.py:209
 msgid "Install and update apps distributed as tarballs on GitHub"
 msgstr "Installa e aggiorna le applicazioni distribuite come tarball su GitHub"
 
@@ -134,74 +134,78 @@ msgstr "Nome di file non utilizzabile per una voce del menu: «{name}»"
 msgid "Installed by Tarseer from github.com/{repo}"
 msgstr "Installato da Tarseer da github.com/{repo}"
 
-#: src/tarseer/core/github.py:38
+#: src/tarseer/core/github.py:37
 msgid "GitHub API rate limit reached."
 msgstr "Raggiunto il limite di richieste all'API di GitHub."
 
-#: src/tarseer/core/github.py:41
+#: src/tarseer/core/github.py:40
 #, python-brace-format
 msgid "Try again in about {minutes} min."
 msgstr "Riprova tra circa {minutes} min."
 
-#: src/tarseer/core/github.py:61
+#: src/tarseer/core/github.py:42
+msgid "Try again within the hour."
+msgstr "Riprova entro un'ora."
+
+#: src/tarseer/core/github.py:55
 #, python-brace-format
 msgid "Refused an insecure redirect to {url}"
 msgstr "Rifiutato un reindirizzamento non sicuro a {url}"
 
-#: src/tarseer/core/github.py:86
+#: src/tarseer/core/github.py:80
 #, python-brace-format
 msgid "Not a GitHub repository: “{text}”"
 msgstr "Non è un repository GitHub: «{text}»"
 
-#: src/tarseer/core/github.py:105
+#: src/tarseer/core/github.py:99
 #, python-brace-format
 msgid "Refused to download from a non-HTTPS address: {url}"
 msgstr "Rifiutato lo scaricamento da un indirizzo non HTTPS: {url}"
 
 #. so the not_found message below is never used
-#: src/tarseer/core/github.py:146
+#: src/tarseer/core/github.py:140
 #, python-brace-format
 msgid "{repo} has no releases, or the repository does not exist"
 msgstr "{repo} non ha release, oppure il repository non esiste"
 
-#: src/tarseer/core/github.py:148
+#: src/tarseer/core/github.py:142
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the latest release of {repo}"
 msgstr "GitHub ha risposto HTTP {code} per l'ultima release di {repo}"
 
-#: src/tarseer/core/github.py:150 src/tarseer/core/github.py:167
-#: src/tarseer/core/github.py:213
+#: src/tarseer/core/github.py:144 src/tarseer/core/github.py:161
+#: src/tarseer/core/github.py:207
 #, python-brace-format
 msgid "Network error: {error}"
 msgstr "Errore di rete: {error}"
 
-#: src/tarseer/core/github.py:152 src/tarseer/core/github.py:169
+#: src/tarseer/core/github.py:146 src/tarseer/core/github.py:163
 #, python-brace-format
 msgid "Unexpected response from GitHub: {error}"
 msgstr "Risposta inattesa da GitHub: {error}"
 
-#: src/tarseer/core/github.py:164
+#: src/tarseer/core/github.py:158
 msgid "GitHub's rate limit information was not found"
 msgstr ""
 "Le informazioni sul limite di richieste di GitHub non sono state trovate"
 
-#: src/tarseer/core/github.py:165
+#: src/tarseer/core/github.py:159
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the rate limit information"
 msgstr ""
 "GitHub ha risposto HTTP {code} per le informazioni sul limite di richieste"
 
-#: src/tarseer/core/github.py:198
+#: src/tarseer/core/github.py:192
 #, python-brace-format
 msgid "Download is larger than the {size} bytes GitHub announced"
 msgstr "Il file scaricato è più grande dei {size} byte indicati da GitHub"
 
-#: src/tarseer/core/github.py:205
+#: src/tarseer/core/github.py:199
 #, python-brace-format
 msgid "Download incomplete: got {done} of {total} bytes"
 msgstr "Scaricamento incompleto: ricevuti {done} di {total} byte"
 
-#: src/tarseer/core/github.py:207
+#: src/tarseer/core/github.py:201
 msgid ""
 "The downloaded file doesn't match the checksum GitHub published for it. Try "
 "again later."
@@ -209,11 +213,11 @@ msgstr ""
 "Il file scaricato non corrisponde al checksum pubblicato da GitHub. Riprova "
 "più tardi."
 
-#: src/tarseer/core/github.py:211
+#: src/tarseer/core/github.py:205
 msgid "The download was not found"
 msgstr "Il file da scaricare non è stato trovato"
 
-#: src/tarseer/core/github.py:211
+#: src/tarseer/core/github.py:205
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the download"
 msgstr "GitHub ha risposto HTTP {code} per lo scaricamento"
@@ -262,19 +266,19 @@ msgstr "Impossibile cambiare versione: {error}"
 msgid "Invalid app id: “{id}”"
 msgstr "ID applicazione non valido: «{id}»"
 
-#: src/tarseer/core/manager.py:190
+#: src/tarseer/core/manager.py:209
 #, python-brace-format
 msgid "No file in release {tag} matches the pattern {pattern}"
 msgstr "Nessun file della release {tag} corrisponde allo schema {pattern}"
 
-#: src/tarseer/core/manager.py:224
+#: src/tarseer/core/manager.py:243
 #, python-brace-format
 msgid "Could not create the app grid entry for {name}: {error}"
 msgstr ""
 "Impossibile creare la voce nella griglia delle applicazioni per {name}: "
 "{error}"
 
-#: src/tarseer/core/manager.py:234
+#: src/tarseer/core/manager.py:253
 #, python-brace-format
 msgid ""
 "{name} was updated to {tag}, but its settings could not be saved ({error}). "
@@ -284,58 +288,58 @@ msgstr ""
 "impostazioni ({error}). Dopo un riavvio potrebbe mostrare la versione "
 "precedente."
 
-#: src/tarseer/core/manager.py:240 src/tarseer/core/manager.py:372
+#: src/tarseer/core/manager.py:259 src/tarseer/core/manager.py:391
 #, python-brace-format
 msgid "Could not save settings: {error}"
 msgstr "Impossibile salvare le impostazioni: {error}"
 
-#: src/tarseer/core/manager.py:268
+#: src/tarseer/core/manager.py:287
 #, python-brace-format
 msgid "“{name}” can't be used in an app grid entry"
 msgstr ""
 "«{name}» non può essere usato in una voce della griglia delle applicazioni"
 
-#: src/tarseer/core/manager.py:271
+#: src/tarseer/core/manager.py:290
 #, python-brace-format
 msgid "{name} is not a file inside {folder}"
 msgstr "{name} non è un file all'interno di {folder}"
 
-#: src/tarseer/core/manager.py:282
+#: src/tarseer/core/manager.py:301
 msgid "The name cannot be empty"
 msgstr "Il nome non può essere vuoto"
 
-#: src/tarseer/core/manager.py:365
+#: src/tarseer/core/manager.py:384
 #, python-brace-format
 msgid "Could not update the app grid entry for {name}: {error}"
 msgstr ""
 "Impossibile aggiornare la voce nella griglia delle applicazioni per {name}: "
 "{error}"
 
-#: src/tarseer/main.py:44
+#: src/tarseer/main.py:48
 msgid "Start without a window and check for updates in the background"
 msgstr "Avvia senza finestra e controlla gli aggiornamenti in background"
 
-#: src/tarseer/main.py:46
+#: src/tarseer/main.py:50
 msgid "With --background: check right away (for testing)"
 msgstr "Con --background: controlla subito (per i test)"
 
-#: src/tarseer/main.py:152
+#: src/tarseer/main.py:156
 msgid "Update Available"
 msgstr "Aggiornamento disponibile"
 
-#: src/tarseer/main.py:153
+#: src/tarseer/main.py:157
 #, python-brace-format
 msgid "{app} {tag}"
 msgstr "{app} {tag}"
 
-#: src/tarseer/main.py:156
+#: src/tarseer/main.py:160
 #, python-brace-format
 msgid "{n} Update Available"
 msgid_plural "{n} Updates Available"
 msgstr[0] "{n} aggiornamento disponibile"
 msgstr[1] "{n} aggiornamenti disponibili"
 
-#: src/tarseer/main.py:162
+#: src/tarseer/main.py:166
 #, python-brace-format
 msgid "{names} and {n} more"
 msgid_plural "{names} and {n} more"
@@ -343,7 +347,7 @@ msgstr[0] "{names} e un'altra"
 msgstr[1] "{names} e altre {n}"
 
 #. Translators: your name(s) and e-mail, one per line; shown in About.
-#: src/tarseer/main.py:196
+#: src/tarseer/main.py:214
 msgid "translator-credits"
 msgstr "Davide Botter"
 
@@ -793,15 +797,15 @@ msgstr "Icona generica"
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: src/tarseer/ui/preferences_dialog.blp:12
+#: src/tarseer/ui/preferences_dialog.blp:11
 msgid "Updates"
 msgstr "Aggiornamenti"
 
-#: src/tarseer/ui/preferences_dialog.blp:15
+#: src/tarseer/ui/preferences_dialog.blp:14
 msgid "Check in the _Background"
 msgstr "Controlla in _background"
 
-#: src/tarseer/ui/preferences_dialog.blp:17
+#: src/tarseer/ui/preferences_dialog.blp:16
 msgid ""
 "Tarseer starts without a window when you log in and notifies you about new "
 "updates"
@@ -809,27 +813,27 @@ msgstr ""
 "Tarseer si avvia senza finestra all'accesso e ti avvisa dei nuovi "
 "aggiornamenti"
 
-#: src/tarseer/ui/preferences_dialog.blp:21
+#: src/tarseer/ui/preferences_dialog.blp:20
 msgid "_Frequency"
 msgstr "_Frequenza"
 
-#: src/tarseer/ui/preferences_dialog.blp:27
+#: src/tarseer/ui/preferences_dialog.blp:26
 msgid "At login only"
 msgstr "Solo all'accesso"
 
-#: src/tarseer/ui/preferences_dialog.blp:28
+#: src/tarseer/ui/preferences_dialog.blp:27
 msgid "Every 6 hours"
 msgstr "Ogni 6 ore"
 
-#: src/tarseer/ui/preferences_dialog.blp:29
+#: src/tarseer/ui/preferences_dialog.blp:28
 msgid "Every 12 hours"
 msgstr "Ogni 12 ore"
 
-#: src/tarseer/ui/preferences_dialog.blp:30
+#: src/tarseer/ui/preferences_dialog.blp:29
 msgid "Once a day"
 msgstr "Una volta al giorno"
 
-#: src/tarseer/ui/preferences_dialog.blp:36
+#: src/tarseer/ui/preferences_dialog.blp:35
 msgid "Last Checked"
 msgstr "Ultimo controllo"
 
@@ -945,54 +949,54 @@ msgstr "Annulla lo scaricamento in corso e salta gli aggiornamenti rimanenti"
 msgid "{name} installed"
 msgstr "{name} installato"
 
-#: src/tarseer/ui/window.py:216
+#: src/tarseer/ui/window.py:217
 msgid "Already checking for updates in the background"
 msgstr "Controllo degli aggiornamenti già in corso in background"
 
-#. Same for every app and the user has to act: shown once per check.
-#: src/tarseer/ui/window.py:242
+#. Same for every app and it stops checks until the limit resets: shown once per check.
+#: src/tarseer/ui/window.py:245
 msgid "GitHub Rate Limit Reached"
 msgstr "Raggiunto il limite di richieste di GitHub"
 
-#: src/tarseer/ui/window.py:244 src/tarseer/ui/window.py:315
+#: src/tarseer/ui/window.py:247 src/tarseer/ui/window.py:318
 #, python-brace-format
 msgid "{app}: {error}"
 msgstr "{app}: {error}"
 
-#: src/tarseer/ui/window.py:254
+#: src/tarseer/ui/window.py:257
 msgid "Could Not Check for Updates"
 msgstr "Impossibile controllare gli aggiornamenti"
 
-#: src/tarseer/ui/window.py:264
+#: src/tarseer/ui/window.py:267
 #, python-brace-format
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} aggiornamento disponibile"
 msgstr[1] "{n} aggiornamenti disponibili"
 
-#: src/tarseer/ui/window.py:266
+#: src/tarseer/ui/window.py:269
 msgid "All apps are up to date"
 msgstr "Tutte le applicazioni sono aggiornate"
 
-#: src/tarseer/ui/window.py:318
+#: src/tarseer/ui/window.py:321
 msgid "Updates stopped"
 msgstr "Aggiornamenti interrotti"
 
-#: src/tarseer/ui/window.py:320
+#: src/tarseer/ui/window.py:323
 #, python-brace-format
 msgid "Updates stopped after {n} app"
 msgid_plural "Updates stopped after {n} apps"
 msgstr[0] "Aggiornamenti interrotti dopo {n} applicazione"
 msgstr[1] "Aggiornamenti interrotti dopo {n} applicazioni"
 
-#: src/tarseer/ui/window.py:323
+#: src/tarseer/ui/window.py:326
 #, python-brace-format
 msgid "{n} app updated"
 msgid_plural "{n} apps updated"
 msgstr[0] "{n} applicazione aggiornata"
 msgstr[1] "{n} applicazioni aggiornate"
 
-#: src/tarseer/ui/window.py:327
+#: src/tarseer/ui/window.py:330
 #, python-brace-format
 msgid "{n} Update Failed"
 msgid_plural "{n} Updates Failed"

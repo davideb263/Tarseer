@@ -209,14 +209,17 @@ class TarseerWindow(Adw.ApplicationWindow):
             show_error(self, heading, body)
 
     # ── Check for updates ────────────────────────────────────────────────────
-    def check_updates(self) -> None:
+    def check_updates(self, only: list[ManagedApp] | None = None) -> None:
+        """Check every app, or just those in `only`."""
         if self._checking or not self.rows or self._update_queue is not None:
             return
         if self._app.background.checking:
             self.toast(_("Already checking for updates in the background"))
             return
+        ids = None if only is None else {app.id for app in only}
         # Rows busy with another operation (e.g. in a details dialog) are skipped.
-        apps = [row.app for row in self.rows if row.start_check()]
+        apps = [row.app for row in self.rows
+                if (ids is None or row.app.id in ids) and row.start_check()]
         if not apps:
             return
         self._checking = True
@@ -238,7 +241,7 @@ class TarseerWindow(Adw.ApplicationWindow):
 
     def _report_check_error(self, app: ManagedApp, error: Exception) -> None:
         if isinstance(error, RateLimitError):
-            # Same for every app and the user has to act: shown once per check.
+            # Same for every app and it stops checks until the limit resets: shown once per check.
             self._show_row_error(_("GitHub Rate Limit Reached"), str(error))
         else:
             self.toast(_("{app}: {error}").format(app=app.name, error=error))

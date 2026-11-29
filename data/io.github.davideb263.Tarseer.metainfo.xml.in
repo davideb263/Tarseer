@@ -56,7 +56,7 @@
   <releases>
     <release version="1.1.0" date="2026-11-29">
       <description translate="no">
-        <p>Tarseer no longer uses a GitHub access token. Update checks stay well within GitHub's limit without one, and Tarseer no longer needs a keyring, so it works on more desktops and window managers. The token section and the request counter are gone from Preferences.</p>
+        <p>Tarseer no longer uses a GitHub access token. Checks now use GitHub's anonymous limit of 60 requests per hour per IP address, one request per app, and Tarseer no longer needs a keyring, so it works on more desktops and window managers. The token section and the request counter are gone from Preferences.</p>
       </description>
     </release>
     <release version="1.0.2" date="2026-11-29">

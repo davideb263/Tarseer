@@ -14,12 +14,16 @@ from .core.models import CheckResult  # noqa: E402
 from .core.schedule import check_succeeded, notification_state  # noqa: E402
 from .ui.background import BackgroundService  # noqa: E402
 from .ui.settings import app_settings  # noqa: E402
+from .ui.tasks import run_task  # noqa: E402
 from .ui.window import TarseerWindow  # noqa: E402
 
 APP_ID = "io.github.davideb263.Tarseer"
 NOTIFICATION_ID = "updates"
 # Apps named in the notification body before "and N more".
 NOTIFICATION_NAMES = 4
+# How old (seconds) the last check may be for a click on its notification to
+# reuse its results: GitHub's rate limit is per hour.
+REUSE_CHECK_FOR = 3600
 
 
 class TarseerApplication(Adw.Application):
@@ -176,10 +180,24 @@ class TarseerApplication(Adw.Application):
         window = self.props.active_window
         manager = self.manager
         # Started by the click (the login check had exited): this process has no
-        # results yet, so check now.
-        if (isinstance(window, TarseerWindow) and manager is not None
+        # results yet. Reuse those the check saved if it was recent, rather than
+        # spending another request per app; check the rest.
+        if not (isinstance(window, TarseerWindow) and manager is not None
                 and any(manager.last_check(a.id) is None for a in manager.apps)):
+            return
+        last_check = app_settings().get_int64("last-check")
+        if time.time() - last_check >= REUSE_CHECK_FOR:
             window.check_updates()
+            return
+
+        def check(apps=None):
+            if window in self.get_windows():  # not closed or replaced meanwhile
+                window.refresh_rows()
+                if apps != []:
+                    window.check_updates(apps)
+
+        run_task(manager.restore_cached_checks, last_check, on_success=check,
+                 on_error=lambda _error: check())
 
     def _on_about(self, *_args):
         about = Adw.AboutDialog(

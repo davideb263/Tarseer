@@ -191,12 +191,11 @@ class GitHubTest(unittest.TestCase):
     def test_rate_limit(self):
         body = json.dumps({"resources": {"core": {"limit": 60, "remaining": 59, "reset": 1700000000}}})
         with mock.patch.object(github, "_urlopen", return_value=io.BytesIO(body.encode())):
-            limit = github.get_rate_limit()
-        self.assertEqual(limit, github.RateLimit(60, 59, 1700000000.0))
+            self.assertEqual(github.get_remaining_requests(), 59)
 
     def test_rate_limit_message(self):
         self.assertIn("min", str(github.RateLimitError(time.time() + 600)))
-        self.assertNotIn("min", str(github.RateLimitError(None)))
+        self.assertIn("hour", str(github.RateLimitError(None)))
 
     def test_errors_translated(self):
         cases = [

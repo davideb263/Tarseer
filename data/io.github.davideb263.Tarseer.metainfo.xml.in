@@ -54,6 +54,11 @@
   <launchable type="desktop-id">io.github.davideb263.Tarseer.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.1" date="2026-11-29">
+      <description translate="no">
+        <p>Clicking an update notification no longer checks every app again right after the background check that sent it: Tarseer shows what that check found, saving GitHub requests. When GitHub doesn't say when its rate limit resets, the message now suggests trying again within the hour.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-11-29">
       <description translate="no">
         <p>Tarseer no longer uses a GitHub access token. Checks now use GitHub's anonymous limit of 60 requests per hour per IP address, one request per app, and Tarseer no longer needs a keyring, so it works on more desktops and window managers. The token section and the request counter are gone from Preferences.</p>

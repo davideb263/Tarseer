@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 from pathlib import Path
@@ -140,27 +141,6 @@ class GitHubTest(unittest.TestCase):
             github.download("https://d/x", Path(tmp) / "x", progress=progress, cancel=cancel)
         self.assertEqual(seen, [github.CHUNK])
 
-    def test_token_only_sent_to_api(self):
-        requests = []
-
-        def fake_urlopen(req, timeout=None):
-            requests.append(req)
-            resp = io.BytesIO(json.dumps({"tag_name": "v1", "assets": []}).encode())
-            resp.headers = {}
-            return resp
-
-        self.addCleanup(github.set_token, None)
-        github.set_token("  ghp_secret \n")
-        self.assertTrue(github.has_token())
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(github, "_urlopen", fake_urlopen):
-            github.get_latest_release("o/r")
-            github.download("https://github.com/o/r/releases/download/v1/x.tar.gz", Path(tmp) / "x")
-        api, dl = requests
-        self.assertEqual(api.get_header("Authorization"), "Bearer ghp_secret")
-        self.assertIsNone(dl.get_header("Authorization"))
-        github.set_token("   ")
-        self.assertFalse(github.has_token())
-
     def test_release_digest_parsed(self):
         rel = github.release_from_json({"tag_name": "v1", "assets": [
             {"name": "a", "browser_download_url": "https://d/a", "digest": "sha256:ab"},
@@ -197,47 +177,26 @@ class GitHubTest(unittest.TestCase):
         with self.assertRaises(urllib.error.URLError):
             github._opener.open("file:///etc/hostname")
 
-    def test_redirects_https_only_and_token_stays_on_host(self):
+    def test_redirects_https_only(self):
         handler = github._SafeRedirectHandler()
-        req = github._request(f"{github.API}/repos/o/r/releases/latest", "a", "ghp_secret")
+        req = github._request(f"{github.API}/repos/o/r/releases/latest", "a")
         follow = lambda url: handler.redirect_request(req, None, 301, "Moved", {}, url)  # noqa: E731
-        same = follow(f"{github.API}/repositories/1/releases/latest")
-        self.assertEqual(same.get_header("Authorization"), "Bearer ghp_secret")
         other = follow("https://example.com/x")
-        self.assertIsNone(other.get_header("Authorization"))
+        self.assertEqual(other.full_url, "https://example.com/x")
         self.assertEqual(other.get_header("User-agent"), github.USER_AGENT)
         for insecure in ("http://api.github.com/x", "ftp://example.com/x", "file:///etc/passwd"):
             with self.subTest(insecure), self.assertRaises(github.GitHubError):
                 follow(insecure)
 
     def test_rate_limit(self):
-        body = json.dumps({"resources": {"core": {"limit": 5000, "remaining": 4999, "reset": 1700000000}}})
-        seen = []
+        body = json.dumps({"resources": {"core": {"limit": 60, "remaining": 59, "reset": 1700000000}}})
+        with mock.patch.object(github, "_urlopen", return_value=io.BytesIO(body.encode())):
+            limit = github.get_rate_limit()
+        self.assertEqual(limit, github.RateLimit(60, 59, 1700000000.0))
 
-        def fake_urlopen(req, timeout=None):
-            seen.append(req.get_header("Authorization"))
-            return io.BytesIO(body.encode())
-
-        with mock.patch.object(github, "_urlopen", fake_urlopen):
-            limit = github.get_rate_limit("ghp_candidate")
-        self.assertEqual(limit, github.RateLimit(5000, 4999, 1700000000.0))
-        self.assertEqual(seen, ["Bearer ghp_candidate"])
-
-    def test_rejected_token_and_rate_limit_hint(self):
-        err = http_error(401)
-        self.addCleanup(err.close)
-        with mock.patch.object(github, "_urlopen", side_effect=err), \
-                self.assertRaises(github.TokenRejectedError):
-            github.get_rate_limit("bad")
-        # Without a token (e.g. downloads), a 401 is not blamed on the token.
-        err = http_error(401)
-        self.addCleanup(err.close)
-        with mock.patch.object(github, "_urlopen", side_effect=err), \
-                self.assertRaises(github.GitHubError) as ctx:
-            github.download("https://example.com/f.tar.gz", Path(os.devnull))
-        self.assertNotIsInstance(ctx.exception, github.TokenRejectedError)
-        self.assertIn("Preferences", str(github.RateLimitError(None)))
-        self.assertNotIn("Preferences", str(github.RateLimitError(None, with_token=True)))
+    def test_rate_limit_message(self):
+        self.assertIn("min", str(github.RateLimitError(time.time() + 600)))
+        self.assertNotIn("min", str(github.RateLimitError(None)))
 
     def test_errors_translated(self):
         cases = [

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from gi.repository import Adw, Gio, Gtk
 
-from ..core.github import RateLimitError, TokenRejectedError
+from ..core.github import RateLimitError
 from ..core.manager import AppManager
 from ..core.models import CheckResult, ManagedApp, Release
 from .add_dialog import AddDialog
@@ -71,8 +71,6 @@ class TarseerWindow(Adw.ApplicationWindow):
         self._update_done: list[AppRow] = []
         self._update_current: AppRow | None = None
         self._update_stopped = False
-        self._check_after_token = False
-        self._preferences: PreferencesDialog | None = None
 
         app = self._app
         self.manager: AppManager | None = app.manager
@@ -85,9 +83,6 @@ class TarseerWindow(Adw.ApplicationWindow):
             self.update_all_action.set_enabled(False)
             self.preferences_action.set_enabled(False)
             return
-        # The application outlives this window when it keeps running in the background.
-        handler = app.connect("token-loaded", self._on_token_loaded)
-        self.connect("destroy", lambda *args: app.disconnect(handler))
         self.populate()
         if self.manager.startup_warnings:
             # Wait until the window is on screen so the alert has a parent to attach to.
@@ -105,24 +100,9 @@ class TarseerWindow(Adw.ApplicationWindow):
     def _on_destroy(self, *_args) -> None:
         self._destroyed = True
 
-    def _on_token_loaded(self, _app) -> None:
-        if self._preferences is not None:
-            self._preferences.token_loaded()
-        if self._check_after_token:
-            self._check_after_token = False
-            self.check_updates()
-
     # ── Preferences ──────────────────────────────────────────────────────────
     def open_preferences(self) -> None:
-        app = self._app
-        dialog = self._preferences = PreferencesDialog(self.manager, token_loading=app.token_loading)
-        dialog.connect("token-changed", lambda *args: setattr(app, "token_set_by_user", True))
-        dialog.connect("closed", self._on_preferences_closed)
-        dialog.present(self)
-
-    def _on_preferences_closed(self, dialog: PreferencesDialog) -> None:
-        if self._preferences is dialog:
-            self._preferences = None
+        PreferencesDialog().present(self)
 
     def populate(self) -> None:
         """Sync the list with the manager, keeping existing rows (and their check state)."""
@@ -210,8 +190,8 @@ class TarseerWindow(Adw.ApplicationWindow):
             self.toast(_("{name} installed").format(name=app.name))
 
     def _first_time_this_check(self, message: str) -> bool:
-        """During a check, many rows can fail the same way (e.g. rate limit or a
-        revoked token): False if `message` was already shown in this check."""
+        """During a check, many rows can fail the same way (e.g. the rate
+        limit): False if `message` was already shown in this check."""
         if not self._checking:
             return True
         if message in self._shown_messages:
@@ -234,9 +214,6 @@ class TarseerWindow(Adw.ApplicationWindow):
             return
         if self._app.background.checking:
             self.toast(_("Already checking for updates in the background"))
-            return
-        if self._app.token_loading:
-            self._check_after_token = True  # use the saved token, not the 60/hour limit
             return
         # Rows busy with another operation (e.g. in a details dialog) are skipped.
         apps = [row.app for row in self.rows if row.start_check()]
@@ -263,8 +240,6 @@ class TarseerWindow(Adw.ApplicationWindow):
         if isinstance(error, RateLimitError):
             # Same for every app and the user has to act: shown once per check.
             self._show_row_error(_("GitHub Rate Limit Reached"), str(error))
-        elif isinstance(error, TokenRejectedError):
-            self._show_row_error(_("Access Token Rejected"), str(error))
         else:
             self.toast(_("{app}: {error}").format(app=app.name, error=error))
 

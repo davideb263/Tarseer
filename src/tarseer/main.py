@@ -6,13 +6,12 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gio, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from .core.config import ConfigError  # noqa: E402
 from .core.manager import AppManager  # noqa: E402
 from .core.models import CheckResult  # noqa: E402
 from .core.schedule import check_succeeded, notification_state  # noqa: E402
-from .ui import token_store  # noqa: E402
 from .ui.background import BackgroundService  # noqa: E402
 from .ui.settings import app_settings  # noqa: E402
 from .ui.window import TarseerWindow  # noqa: E402
@@ -24,11 +23,6 @@ NOTIFICATION_NAMES = 4
 
 
 class TarseerApplication(Adw.Application):
-    __gsignals__ = {
-        # The saved GitHub token was read (or could not be).
-        "token-loaded": (GObject.SignalFlags.RUN_FIRST, None, ()),
-    }
-
     def __init__(self, version: str):
         super().__init__(
             application_id=APP_ID,
@@ -38,9 +32,6 @@ class TarseerApplication(Adw.Application):
         self.version = version
         self.manager: AppManager | None = None
         self.config_error: ConfigError | None = None
-        # The saved token is read asynchronously (the keyring may need unlocking).
-        self.token_loading = False
-        self.token_set_by_user = False  # in Preferences, before loading finished
         self.background = BackgroundService(self)
         # Set by --background: the next activation starts the service, not a window.
         self._background_launch = False
@@ -80,8 +71,6 @@ class TarseerApplication(Adw.Application):
             self.config_error = e
             return False
         self.config_error = None
-        self.token_loading = True
-        token_store.load(self._on_token_loaded)
         return True
 
     def do_activate(self):
@@ -111,42 +100,6 @@ class TarseerApplication(Adw.Application):
             old.destroy()
         if self.manager is not None:
             self.background.start_resident()
-
-    # ── Token ────────────────────────────────────────────────────────────────
-    def _on_token_loaded(self, token: str | None, error: Exception | None) -> None:
-        self.token_loading = False
-        if error is not None:
-            # No keyring (or the portal refused): work without a token.
-            print(f"Tarseer: could not read the GitHub token from the keyring: {error}", file=sys.stderr)
-        elif not self.token_set_by_user:  # never undo a token the user just saved or removed
-            AppManager.set_token(token)
-        self.emit("token-loaded")
-
-    def when_token_ready(self, callback, timeout: int | None = None) -> None:
-        """Call `callback` once the saved token is in use, or after `timeout`
-        seconds without it (a locked keyring may wait for the user)."""
-        if not self.token_loading:
-            callback()
-            return
-        state = {"handler": 0, "timer": 0}
-
-        def fire(*_args):
-            if state["handler"]:
-                self.disconnect(state["handler"])
-            if state["timer"]:
-                GLib.source_remove(state["timer"])
-            state["handler"] = state["timer"] = 0
-            callback()
-
-        def timed_out():
-            state["timer"] = 0
-            print("Tarseer: the keyring didn't answer, checking without the token", file=sys.stderr)
-            fire()
-            return GLib.SOURCE_REMOVE
-
-        state["handler"] = self.connect("token-loaded", fire)
-        if timeout is not None:
-            state["timer"] = GLib.timeout_add_seconds(timeout, timed_out)
 
     # ── Background checks ────────────────────────────────────────────────────
     def window_busy(self) -> bool:
@@ -223,7 +176,7 @@ class TarseerApplication(Adw.Application):
         window = self.props.active_window
         manager = self.manager
         # Started by the click (the login check had exited): this process has no
-        # results yet, so check now. With a token unchanged releases cost nothing.
+        # results yet, so check now.
         if (isinstance(window, TarseerWindow) and manager is not None
                 and any(manager.last_check(a.id) is None for a in manager.apps)):
             window.check_updates()

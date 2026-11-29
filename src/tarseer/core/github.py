@@ -24,22 +24,6 @@ CHUNK = 64 * 1024
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _URL_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([^/\s]+)/([^/\s#?]+)")
 
-# Optional personal access token, raising the API limit from 60 to 5000
-# requests/hour. Sent only to the API, never with downloads (they redirect to
-# a file host); _SafeRedirectHandler also drops it if the API ever redirects
-# to another host.
-_token: str | None = None
-
-
-def set_token(token: str | None) -> None:
-    global _token
-    _token = token.strip() if token and token.strip() else None
-
-
-def has_token() -> bool:
-    return _token is not None
-
-
 class GitHubError(Exception):
     pass
 
@@ -49,23 +33,13 @@ class NotFoundError(GitHubError):
 
 
 class RateLimitError(GitHubError):
-    def __init__(self, reset_at: float | None, with_token: bool = False):
+    def __init__(self, reset_at: float | None):
         self.reset_at = reset_at
         message = _("GitHub API rate limit reached.")
         if reset_at:
             minutes = max(1, round((reset_at - time.time()) / 60))
             message += " " + _("Try again in about {minutes} min.").format(minutes=minutes)
-        if not with_token:
-            message += " " + _("Adding a GitHub access token in Preferences raises the limit.")
         super().__init__(message)
-
-
-class TokenRejectedError(GitHubError):
-    """GitHub answered 401: the access token is wrong, expired or revoked."""
-
-    def __init__(self):
-        super().__init__(_("GitHub rejected the access token. It may have expired or been "
-                           "revoked: replace or remove it in Preferences."))
 
 
 @dataclass(frozen=True)
@@ -79,21 +53,13 @@ class CancelledError(Exception):
     pass
 
 
-def _host(url: str) -> str | None:
-    return urllib.parse.urlsplit(url).hostname
-
-
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """urllib's default follows redirects to http:// and ftp:// and keeps every
-    header, Authorization included, even when the host changes."""
+    """urllib's default also follows redirects to http:// and ftp://."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if urllib.parse.urlsplit(newurl).scheme != "https":
             raise GitHubError(_("Refused an insecure redirect to {url}").format(url=newurl))
-        new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None and _host(newurl) != _host(req.full_url):
-            new.remove_header("Authorization")
-        return new
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 # HTTPS only: no file://, ftp:// or data: handlers to reach by accident.
@@ -134,27 +100,22 @@ def release_from_json(data: dict) -> Release:
     )
 
 
-def _request(url: str, accept: str, token: str | None = None) -> urllib.request.Request:
-    """`token` is only used for API URLs (see `_token`)."""
+def _request(url: str, accept: str) -> urllib.request.Request:
     if urllib.parse.urlsplit(url).scheme != "https":
         raise GitHubError(_("Refused to download from a non-HTTPS address: {url}").format(url=url))
     headers = {"Accept": accept, "User-Agent": USER_AGENT}
     if url.startswith(API + "/"):
         headers["X-GitHub-Api-Version"] = "2022-11-28"
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
     return urllib.request.Request(url, headers=headers)
 
 
 def _translate_http_error(e: urllib.error.HTTPError, not_found: str, failed: str,
-                          token: str | None = None, **fields: str) -> GitHubError:
+                          **fields: str) -> GitHubError:
     """`not_found` is the whole message for a 404; `failed` is a translated
     template for other errors, formatted with the status code as {code} and `fields`."""
-    if e.code == 401 and token:  # without a token, 401 isn't about ours
-        return TokenRejectedError()
     if e.code in (403, 429) and e.headers.get("x-ratelimit-remaining") == "0":
         reset = e.headers.get("x-ratelimit-reset")
-        return RateLimitError(float(reset) if reset else None, with_token=bool(token))
+        return RateLimitError(float(reset) if reset else None)
     if e.code == 404:
         return NotFoundError(not_found)
     return GitHubError(failed.format(code=e.code, **fields))
@@ -165,12 +126,11 @@ def get_latest_release(repo: str, timeout: float = 15, cached: Release | None = 
 
     With a `cached` reply for the same repo that has an ETag, the request is
     conditional: if nothing changed GitHub answers 304 and `cached` itself is
-    returned. With a token, a 304 doesn't count against the rate limit (GitHub's
-    docs); without one it does (checked 2026-11-24), but the reply is tiny.
+    returned. Unauthenticated, a 304 still counts against the rate limit
+    (checked 2026-11-24), but the reply is tiny.
     """
     url = f"{API}/repos/{repo}/releases/latest"
-    token = _token
-    req = _request(url, "application/vnd.github+json", token)
+    req = _request(url, "application/vnd.github+json")
     if cached is not None and cached.etag:
         req.add_header("If-None-Match", cached.etag)
     try:
@@ -185,26 +145,24 @@ def get_latest_release(repo: str, timeout: float = 15, cached: Release | None = 
         if e.code == 404:  # so the not_found message below is never used
             raise NotFoundError(_("{repo} has no releases, or the repository does not exist").format(repo=repo)) from e
         raise _translate_http_error(
-            e, "", _("GitHub returned HTTP {code} for the latest release of {repo}"), token, repo=repo) from e
+            e, "", _("GitHub returned HTTP {code} for the latest release of {repo}"), repo=repo) from e
     except urllib.error.URLError as e:
         raise GitHubError(_("Network error: {error}").format(error=e.reason)) from e
     except (ValueError, KeyError) as e:
         raise GitHubError(_("Unexpected response from GitHub: {error}").format(error=e)) from e
 
 
-def get_rate_limit(token: str | None = None, timeout: float = 15) -> RateLimit:
-    """Core API quota for `token` (default: the one set with set_token).
-    Doesn't count against the limit; raises TokenRejectedError for a bad token."""
-    token = token.strip() if token else _token
+def get_rate_limit(timeout: float = 15) -> RateLimit:
+    """Core API quota left for this address. Doesn't count against the limit."""
     try:
-        with _urlopen(_request(f"{API}/rate_limit", "application/vnd.github+json", token),
+        with _urlopen(_request(f"{API}/rate_limit", "application/vnd.github+json"),
                       timeout=timeout) as resp:
             core = json.load(resp)["resources"]["core"]
             return RateLimit(int(core["limit"]), int(core["remaining"]), float(core["reset"]))
     except urllib.error.HTTPError as e:
         raise _translate_http_error(
             e, _("GitHub's rate limit information was not found"),
-            _("GitHub returned HTTP {code} for the rate limit information"), token) from e
+            _("GitHub returned HTTP {code} for the rate limit information")) from e
     except urllib.error.URLError as e:
         raise GitHubError(_("Network error: {error}").format(error=e.reason)) from e
     except (ValueError, KeyError, TypeError) as e:

@@ -17,10 +17,6 @@
       <li>Updates one app or all of them, keeping the previous version to go back to</li>
       <li>Never overwrites menu entries it didn't create</li>
     </ul>
-    <p>
-      An optional GitHub access token, kept in your keyring, raises the limit on
-      how often Tarseer can check for updates.
-    </p>
   </description>
   <branding>
     <color type="primary" scheme_preference="light">#f6d9a5</color>
@@ -46,7 +42,7 @@
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.0.0/data/screenshots/preferences.png</image>
-      <caption>Background checks and an optional GitHub token</caption>
+      <caption>Check for updates in the background</caption>
     </screenshot>
   </screenshots>
   <developer id="io.github.davideb263">

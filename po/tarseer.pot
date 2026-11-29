@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tarseer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 11:08+0100\n"
+"POT-Creation-Date: 2026-11-29 11:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Tarseer"
 msgstr ""
 
-#: data/io.github.davideb263.Tarseer.desktop.in:3 src/tarseer/main.py:238
+#: data/io.github.davideb263.Tarseer.desktop.in:3 src/tarseer/main.py:191
 msgid "Install and update apps distributed as tarballs on GitHub"
 msgstr ""
 
@@ -64,26 +64,20 @@ msgstr ""
 msgid "Never overwrites menu entries it didn't create"
 msgstr ""
 
-#: data/io.github.davideb263.Tarseer.metainfo.xml.in:20
-msgid ""
-"An optional GitHub access token, kept in your keyring, raises the limit on "
-"how often Tarseer can check for updates."
-msgstr ""
-
-#: data/io.github.davideb263.Tarseer.metainfo.xml.in:37
+#: data/io.github.davideb263.Tarseer.metainfo.xml.in:33
 msgid "Your apps, with updates waiting"
 msgstr ""
 
-#: data/io.github.davideb263.Tarseer.metainfo.xml.in:41
+#: data/io.github.davideb263.Tarseer.metainfo.xml.in:37
 msgid "Adding an app picks the right file for your computer"
 msgstr ""
 
-#: data/io.github.davideb263.Tarseer.metainfo.xml.in:45
+#: data/io.github.davideb263.Tarseer.metainfo.xml.in:41
 msgid "Change the program, icon or release file of an app"
 msgstr ""
 
-#: data/io.github.davideb263.Tarseer.metainfo.xml.in:49
-msgid "Background checks and an optional GitHub token"
+#: data/io.github.davideb263.Tarseer.metainfo.xml.in:45
+msgid "Check for updates in the background"
 msgstr ""
 
 #: src/tarseer/core/assets.py:124
@@ -126,92 +120,82 @@ msgstr ""
 msgid "Installed by Tarseer from github.com/{repo}"
 msgstr ""
 
-#: src/tarseer/core/github.py:54
+#: src/tarseer/core/github.py:38
 msgid "GitHub API rate limit reached."
 msgstr ""
 
-#: src/tarseer/core/github.py:57
+#: src/tarseer/core/github.py:41
 #, python-brace-format
 msgid "Try again in about {minutes} min."
 msgstr ""
 
-#: src/tarseer/core/github.py:59
-msgid "Adding a GitHub access token in Preferences raises the limit."
-msgstr ""
-
-#: src/tarseer/core/github.py:67
-msgid ""
-"GitHub rejected the access token. It may have expired or been revoked: "
-"replace or remove it in Preferences."
-msgstr ""
-
-#: src/tarseer/core/github.py:92
+#: src/tarseer/core/github.py:61
 #, python-brace-format
 msgid "Refused an insecure redirect to {url}"
 msgstr ""
 
-#: src/tarseer/core/github.py:120
+#: src/tarseer/core/github.py:86
 #, python-brace-format
 msgid "Not a GitHub repository: “{text}”"
 msgstr ""
 
-#: src/tarseer/core/github.py:140
+#: src/tarseer/core/github.py:105
 #, python-brace-format
 msgid "Refused to download from a non-HTTPS address: {url}"
 msgstr ""
 
 #. so the not_found message below is never used
-#: src/tarseer/core/github.py:186
+#: src/tarseer/core/github.py:146
 #, python-brace-format
 msgid "{repo} has no releases, or the repository does not exist"
 msgstr ""
 
-#: src/tarseer/core/github.py:188
+#: src/tarseer/core/github.py:148
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the latest release of {repo}"
 msgstr ""
 
-#: src/tarseer/core/github.py:190 src/tarseer/core/github.py:209
-#: src/tarseer/core/github.py:255
+#: src/tarseer/core/github.py:150 src/tarseer/core/github.py:167
+#: src/tarseer/core/github.py:213
 #, python-brace-format
 msgid "Network error: {error}"
 msgstr ""
 
-#: src/tarseer/core/github.py:192 src/tarseer/core/github.py:211
+#: src/tarseer/core/github.py:152 src/tarseer/core/github.py:169
 #, python-brace-format
 msgid "Unexpected response from GitHub: {error}"
 msgstr ""
 
-#: src/tarseer/core/github.py:206
+#: src/tarseer/core/github.py:164
 msgid "GitHub's rate limit information was not found"
 msgstr ""
 
-#: src/tarseer/core/github.py:207
+#: src/tarseer/core/github.py:165
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the rate limit information"
 msgstr ""
 
-#: src/tarseer/core/github.py:240
+#: src/tarseer/core/github.py:198
 #, python-brace-format
 msgid "Download is larger than the {size} bytes GitHub announced"
 msgstr ""
 
-#: src/tarseer/core/github.py:247
+#: src/tarseer/core/github.py:205
 #, python-brace-format
 msgid "Download incomplete: got {done} of {total} bytes"
 msgstr ""
 
-#: src/tarseer/core/github.py:249
+#: src/tarseer/core/github.py:207
 msgid ""
 "The downloaded file doesn't match the checksum GitHub published for it. Try "
 "again later."
 msgstr ""
 
-#: src/tarseer/core/github.py:253
+#: src/tarseer/core/github.py:211
 msgid "The download was not found"
 msgstr ""
 
-#: src/tarseer/core/github.py:253
+#: src/tarseer/core/github.py:211
 #, python-brace-format
 msgid "GitHub returned HTTP {code} for the download"
 msgstr ""
@@ -258,72 +242,72 @@ msgstr ""
 msgid "Invalid app id: “{id}”"
 msgstr ""
 
-#: src/tarseer/core/manager.py:204
+#: src/tarseer/core/manager.py:190
 #, python-brace-format
 msgid "No file in release {tag} matches the pattern {pattern}"
 msgstr ""
 
-#: src/tarseer/core/manager.py:238
+#: src/tarseer/core/manager.py:224
 #, python-brace-format
 msgid "Could not create the app grid entry for {name}: {error}"
 msgstr ""
 
-#: src/tarseer/core/manager.py:248
+#: src/tarseer/core/manager.py:234
 #, python-brace-format
 msgid ""
 "{name} was updated to {tag}, but its settings could not be saved ({error}). "
 "After a restart it may show the old version."
 msgstr ""
 
-#: src/tarseer/core/manager.py:254 src/tarseer/core/manager.py:386
+#: src/tarseer/core/manager.py:240 src/tarseer/core/manager.py:372
 #, python-brace-format
 msgid "Could not save settings: {error}"
 msgstr ""
 
-#: src/tarseer/core/manager.py:282
+#: src/tarseer/core/manager.py:268
 #, python-brace-format
 msgid "“{name}” can't be used in an app grid entry"
 msgstr ""
 
-#: src/tarseer/core/manager.py:285
+#: src/tarseer/core/manager.py:271
 #, python-brace-format
 msgid "{name} is not a file inside {folder}"
 msgstr ""
 
-#: src/tarseer/core/manager.py:296
+#: src/tarseer/core/manager.py:282
 msgid "The name cannot be empty"
 msgstr ""
 
-#: src/tarseer/core/manager.py:379
+#: src/tarseer/core/manager.py:365
 #, python-brace-format
 msgid "Could not update the app grid entry for {name}: {error}"
 msgstr ""
 
-#: src/tarseer/main.py:53
+#: src/tarseer/main.py:44
 msgid "Start without a window and check for updates in the background"
 msgstr ""
 
-#: src/tarseer/main.py:55
+#: src/tarseer/main.py:46
 msgid "With --background: check right away (for testing)"
 msgstr ""
 
-#: src/tarseer/main.py:199
+#: src/tarseer/main.py:152
 msgid "Update Available"
 msgstr ""
 
-#: src/tarseer/main.py:200
+#: src/tarseer/main.py:153
 #, python-brace-format
 msgid "{app} {tag}"
 msgstr ""
 
-#: src/tarseer/main.py:203
+#: src/tarseer/main.py:156
 #, python-brace-format
 msgid "{n} Update Available"
 msgid_plural "{n} Updates Available"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tarseer/main.py:209
+#: src/tarseer/main.py:162
 #, python-brace-format
 msgid "{names} and {n} more"
 msgid_plural "{names} and {n} more"
@@ -331,7 +315,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: your name(s) and e-mail, one per line; shown in About.
-#: src/tarseer/main.py:243
+#: src/tarseer/main.py:196
 msgid "translator-credits"
 msgstr ""
 
@@ -535,18 +519,18 @@ msgstr ""
 msgid "Current"
 msgstr ""
 
-#: src/tarseer/ui/background.py:108
+#: src/tarseer/ui/background.py:106
 msgid "Checking for updates"
 msgstr ""
 
-#: src/tarseer/ui/background.py:111
+#: src/tarseer/ui/background.py:109
 #, python-brace-format
 msgid "Checks for updates every hour"
 msgid_plural "Checks for updates every {n} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tarseer/ui/background.py:114
+#: src/tarseer/ui/background.py:112
 msgid "Checks for updates periodically"
 msgstr ""
 
@@ -744,11 +728,11 @@ msgstr ""
 msgid "Could Not Remove {name}"
 msgstr ""
 
-#: src/tarseer/ui/launcher_choices.py:58
+#: src/tarseer/ui/launcher_choices.py:65
 msgid "No programs found, so there is no app grid entry"
 msgstr ""
 
-#: src/tarseer/ui/launcher_choices.py:61
+#: src/tarseer/ui/launcher_choices.py:68
 msgid "Generic icon"
 msgstr ""
 
@@ -794,128 +778,42 @@ msgstr ""
 msgid "Last Checked"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.blp:46
-msgid "GitHub Access Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:47
-msgid ""
-"Without a token, GitHub allows 60 requests per hour and every update check "
-"uses one per app. A token raises the limit to 5,000. It only needs to read "
-"public repositories: a fine-grained token with no extra permissions is "
-"enough."
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:50
-#: src/tarseer/ui/preferences_dialog.py:128
-msgid "Access Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:56
-msgid "Requests Left This Hour"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:70
-msgid "_Create a Token on GitHub"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:72
-msgid "Opens github.com in your browser"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.blp:83
-msgid "_Remove Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:47
-msgid "Reading the saved token from your keyring…"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:67
+#: src/tarseer/ui/preferences_dialog.py:44
 msgid "Never"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:73
+#: src/tarseer/ui/preferences_dialog.py:50
 #, python-brace-format
 msgid "Today at {time}"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:75
+#: src/tarseer/ui/preferences_dialog.py:52
 #, python-brace-format
 msgid "Yesterday at {time}"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:77
+#: src/tarseer/ui/preferences_dialog.py:54
 #, python-brace-format
 msgid "{date} at {time}"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:94
+#: src/tarseer/ui/preferences_dialog.py:71
 #, python-brace-format
 msgid "The request to run in the background failed: {error}"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:96
+#: src/tarseer/ui/preferences_dialog.py:73
 msgid ""
 "Tarseer isn't allowed to run in the background. You can allow it in Settings "
 "→ Apps → Tarseer."
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:98
+#: src/tarseer/ui/preferences_dialog.py:75
 msgid "Background Checks Not Turned On"
 msgstr ""
 
-#: src/tarseer/ui/preferences_dialog.py:108
+#: src/tarseer/ui/preferences_dialog.py:85
 msgid "Check for app updates when you log in"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:128
-msgid "Replace Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:136
-#, python-brace-format
-msgid "Could not check: {error}"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:144
-#, python-brace-format
-msgid "{remaining} of {limit} · resets at {time}"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:154
-msgid "Could Not Open the Browser"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:175
-msgid "Could Not Save the Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:176
-#, python-brace-format
-msgid "The token is valid, but it could not be stored in your keyring: {error}"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:185
-msgid "Token saved"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:191
-msgid ""
-"GitHub rejected this token. Check that it was copied completely and hasn't "
-"expired."
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:193
-msgid "Token Not Saved"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:204
-msgid "Could Not Remove the Token"
-msgstr ""
-
-#: src/tarseer/ui/preferences_dialog.py:210
-msgid "Token removed"
 msgstr ""
 
 #: src/tarseer/ui/release_file_dialog.blp:7
@@ -939,11 +837,11 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#: src/tarseer/ui/window.blp:38 src/tarseer/ui/window.py:175
+#: src/tarseer/ui/window.blp:38 src/tarseer/ui/window.py:155
 msgid "_Update All"
 msgstr ""
 
-#: src/tarseer/ui/window.blp:40 src/tarseer/ui/window.py:177
+#: src/tarseer/ui/window.blp:40 src/tarseer/ui/window.py:157
 msgid "Update every app with an available update, one after another"
 msgstr ""
 
@@ -973,71 +871,67 @@ msgstr ""
 msgid "_About Tarseer"
 msgstr ""
 
-#: src/tarseer/ui/window.py:170
+#: src/tarseer/ui/window.py:150
 msgid "_Stop"
 msgstr ""
 
-#: src/tarseer/ui/window.py:171
+#: src/tarseer/ui/window.py:151
 msgid "Cancel the current download and skip the remaining updates"
 msgstr ""
 
-#: src/tarseer/ui/window.py:210
+#: src/tarseer/ui/window.py:190
 #, python-brace-format
 msgid "{name} installed"
 msgstr ""
 
-#: src/tarseer/ui/window.py:236
+#: src/tarseer/ui/window.py:216
 msgid "Already checking for updates in the background"
 msgstr ""
 
 #. Same for every app and the user has to act: shown once per check.
-#: src/tarseer/ui/window.py:265
+#: src/tarseer/ui/window.py:242
 msgid "GitHub Rate Limit Reached"
 msgstr ""
 
-#: src/tarseer/ui/window.py:267
-msgid "Access Token Rejected"
-msgstr ""
-
-#: src/tarseer/ui/window.py:269 src/tarseer/ui/window.py:340
+#: src/tarseer/ui/window.py:244 src/tarseer/ui/window.py:315
 #, python-brace-format
 msgid "{app}: {error}"
 msgstr ""
 
-#: src/tarseer/ui/window.py:279
+#: src/tarseer/ui/window.py:254
 msgid "Could Not Check for Updates"
 msgstr ""
 
-#: src/tarseer/ui/window.py:289
+#: src/tarseer/ui/window.py:264
 #, python-brace-format
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tarseer/ui/window.py:291
+#: src/tarseer/ui/window.py:266
 msgid "All apps are up to date"
 msgstr ""
 
-#: src/tarseer/ui/window.py:343
+#: src/tarseer/ui/window.py:318
 msgid "Updates stopped"
 msgstr ""
 
-#: src/tarseer/ui/window.py:345
+#: src/tarseer/ui/window.py:320
 #, python-brace-format
 msgid "Updates stopped after {n} app"
 msgid_plural "Updates stopped after {n} apps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tarseer/ui/window.py:348
+#: src/tarseer/ui/window.py:323
 #, python-brace-format
 msgid "{n} app updated"
 msgid_plural "{n} apps updated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tarseer/ui/window.py:352
+#: src/tarseer/ui/window.py:327
 #, python-brace-format
 msgid "{n} Update Failed"
 msgid_plural "{n} Updates Failed"

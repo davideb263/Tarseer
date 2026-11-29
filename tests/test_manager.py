@@ -406,14 +406,6 @@ class CheckUpdatesTest(unittest.TestCase):
         self.assertEqual(self.calls, ["owner/app0"])
         self.assertTrue(all(r.error is limit for r in results.values()))
 
-    def test_rejected_token_stops_the_check(self):
-        self.replies["owner/app1"] = github.TokenRejectedError()
-        results = self.manager.check_updates(workers=1)
-        self.assertEqual(self.calls, ["owner/app0", "owner/app1"])
-        self.assertIsNotNone(results["app0"].release)
-        for app_id in ("app1", "app2", "app3"):
-            self.assertIsInstance(results[app_id].error, github.TokenRejectedError)
-
     def test_other_errors_dont_stop_the_check(self):
         self.replies["owner/app0"] = github.GitHubError("Network error: timeout")
         results = self.manager.check_updates(workers=1)

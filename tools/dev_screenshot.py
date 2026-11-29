@@ -1,9 +1,8 @@
 """Dev tool: launch Tarseer, optionally drive it, and save PNG screenshots.
 
-Runs INSIDE the installed Flatpak, e.g.:
+Runs INSIDE the build in build-dir (see tools/dev-run.sh), e.g.:
   DEV=/path/to/devroot
-  flatpak run --filesystem="$PWD/tools:ro" --filesystem="$DEV" --env=TARSEER_DEV_ROOT="$DEV" \
-      --command=python3 io.github.davideb263.Tarseer "$PWD/tools/dev_screenshot.py" \
+  TARSEER_DEV_ROOT="$DEV" tools/dev-run.sh python3 "$PWD/tools/dev_screenshot.py" \
       "$DEV/shot.png" --check --update sparrow
 Background checks: settings for a dev root are in "$DEV/settings.ini" (group [tarseer]).
 """

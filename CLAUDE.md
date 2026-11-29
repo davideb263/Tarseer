@@ -9,24 +9,27 @@ Python + PyGObject, GTK4 + libadwaita 1.10, Blueprint UI files, Meson, Flatpak
 (GNOME 51 runtime, Python 3.14). App ID: `io.github.davideb263.Tarseer`.
 
 ## Commands
-- Build + install + run:
-  `flatpak-builder --user --install --force-clean build-dir io.github.davideb263.Tarseer.json && flatpak run io.github.davideb263.Tarseer`
+- Build + run (never `flatpak-builder --install` or `tools/build-bundle.sh --install`:
+  the user runs Tarseer from its own repository and an installed dev build replaces it):
+  `TARSEER_DEV_ROOT=<dir> tools/dev-run.sh --build [command...]` builds `build-dir` and
+  runs it uninstalled via `flatpak build` (default command `tarseer`; later runs
+  without `--build`). Usage in the script's header.
 - Unit tests (host, no GTK needed): `PYTHONPATH=src python3 -m unittest discover -s tests -t .`
 - Dev sandbox: `TARSEER_DEV_ROOT=<dir>` redirects install root, menu entries and
-  config into `<dir>` (never test against the real `~/.local/opt`). The Flatpak
-  needs access: `flatpak run --filesystem=<dir> --env=TARSEER_DEV_ROOT=<dir> io.github.davideb263.Tarseer`
-  It also gives GSettings its own keyfile (`<dir>/settings.ini`, group `[tarseer]`) and
+  config into `<dir>` (never test against the real `~/.local/opt`). `tools/dev-run.sh`
+  shares it with the sandbox when it's set in the environment.
+  The dev root also gives GSettings its own keyfile (`<dir>/settings.ini`, group `[tarseer]`) and
   skips the Background portal (autostart is only logged; `TARSEER_DEV_DENY_BACKGROUND=1`
   acts like a refusal), so the real setup is never touched. That means dev runs never
   exercise the real portal calls: after changing `ui/portal.py`, test them with a
-  small script run inside the Flatpak (`--command=python3`), then undo what it changed.
+  small script run through `tools/dev-run.sh python3 <script>`, then undo what it changed.
 - Background checks: `tarseer --background [--check-now]`; `TARSEER_CHECK_INTERVAL=<s>`
-  overrides the interval. A resident instance survives `timeout` on `flatpak run`:
-  stop it with `flatpak kill io.github.davideb263.Tarseer` (and mind the 60/hour
-  anonymous quota when testing short intervals).
-  A dev `flatpak run` while the user's real Tarseer is running hands off to it
-  (same app id) and silently does nothing: check `flatpak ps`, or run through a
-  script that sets `Gio.ApplicationFlags.NON_UNIQUE` (as `dev_screenshot.py` does).
+  overrides the interval. A resident instance stays running: wrap it in `timeout`
+  (dev-run instances stop with it; mind the 60/hour anonymous quota when testing
+  short intervals).
+  A dev run while the user's real Tarseer is running hands off to it (same app id)
+  and silently does nothing: check `flatpak ps`, or run through a script that sets
+  `Gio.ApplicationFlags.NON_UNIQUE` (as `dev_screenshot.py` does).
 - Screenshots for checking UI changes: `tools/dev_screenshot.py` (usage in its
   docstring; supports `--check`, `--update <id>`, `--progress-shot`,
   `--add <repo> --add-shots <prefix>` to walk the Add App dialog, `--background-check`,

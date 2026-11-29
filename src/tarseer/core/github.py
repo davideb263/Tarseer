@@ -10,7 +10,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
@@ -39,14 +38,9 @@ class RateLimitError(GitHubError):
         if reset_at:
             minutes = max(1, round((reset_at - time.time()) / 60))
             message += " " + _("Try again in about {minutes} min.").format(minutes=minutes)
+        else:
+            message += " " + _("Try again within the hour.")
         super().__init__(message)
-
-
-@dataclass(frozen=True)
-class RateLimit:
-    limit: int
-    remaining: int
-    reset_at: float  # Unix time
 
 
 class CancelledError(Exception):
@@ -152,13 +146,13 @@ def get_latest_release(repo: str, timeout: float = 15, cached: Release | None = 
         raise GitHubError(_("Unexpected response from GitHub: {error}").format(error=e)) from e
 
 
-def get_rate_limit(timeout: float = 15) -> RateLimit:
-    """Core API quota left for this address. Doesn't count against the limit."""
+def get_remaining_requests(timeout: float = 15) -> int:
+    """Core API requests left this hour for this address. Doesn't count against the limit."""
     try:
         with _urlopen(_request(f"{API}/rate_limit", "application/vnd.github+json"),
                       timeout=timeout) as resp:
             core = json.load(resp)["resources"]["core"]
-            return RateLimit(int(core["limit"]), int(core["remaining"]), float(core["reset"]))
+            return int(core["remaining"])
     except urllib.error.HTTPError as e:
         raise _translate_http_error(
             e, _("GitHub's rate limit information was not found"),

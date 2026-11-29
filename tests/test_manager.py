@@ -454,6 +454,23 @@ class CheckUpdatesTest(unittest.TestCase):
         AppManager(self.paths).check_updates([manager.get("app1")])
         self.assertIsNone(self.cached_args[-1])
 
+    def test_restore_cached_checks(self):
+        self.replies["owner/app0"] = Release(tag="v2", etag='"a"')
+        self.replies["owner/app1"] = Release(tag="v1", etag='"b"')
+        self.manager.check_updates(self.manager.apps[:2])
+        # Another process (the click on the notification) reuses the saved replies.
+        manager = AppManager(self.paths)
+        manager.record_release("app1", Release(tag="v5"))  # already checked: kept
+        calls = len(self.calls)
+        missing = manager.restore_cached_checks(checked_at=123.0)
+        self.assertEqual(len(self.calls), calls)  # no request
+        self.assertEqual([a.id for a in missing], ["app2", "app3"])
+        self.assertEqual(manager.last_check("app0").release.tag, "v2")
+        self.assertEqual(manager.last_check("app0").checked_at, 123.0)
+        self.assertEqual(manager.last_check("app1").release.tag, "v5")
+        self.assertIsNone(manager.last_check("app2"))
+        self.assertEqual([a.id for a in manager.updates], ["app0", "app1"])
+
     def test_cache_forgets_repos_no_app_uses(self):
         self.manager.fetch_latest("someone/else")  # e.g. looked up in Add App
         self.replies["someone/else"] = Release(tag="v1", etag='"x"')
@@ -480,8 +497,7 @@ class CheckUpdatesTest(unittest.TestCase):
 
     def test_quota(self):
         def limit(remaining):
-            return mock.patch.object(github, "get_rate_limit",
-                                     return_value=github.RateLimit(60, remaining, 0))
+            return mock.patch.object(github, "get_remaining_requests", return_value=remaining)
         apps = self.manager.apps[:2]
         with limit(14):
             self.assertTrue(self.manager.has_quota_for())  # 4 apps + 10
@@ -492,12 +508,10 @@ class CheckUpdatesTest(unittest.TestCase):
             self.assertFalse(self.manager.has_quota_for(apps))
 
     def test_check_if_quota(self):
-        quota = github.RateLimit(60, 13, 0)  # 4 apps + 10 needed
-        with mock.patch.object(github, "get_rate_limit", return_value=quota):
+        with mock.patch.object(github, "get_remaining_requests", return_value=13):  # 4 apps + 10 needed
             self.assertIsNone(self.manager.check_if_quota())
         self.assertEqual(self.calls, [])
-        quota = github.RateLimit(60, 14, 0)
-        with mock.patch.object(github, "get_rate_limit", return_value=quota):
+        with mock.patch.object(github, "get_remaining_requests", return_value=14):
             self.assertEqual(len(self.manager.check_if_quota()), 4)
 
 

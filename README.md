@@ -55,8 +55,8 @@ releases of your tarballs as soon as they come out.
   log in. It checks once at login, or keeps checking every 6 hours, 12 hours
   or once a day. When it finds versions you haven't heard about yet, it sends
   one notification; clicking it opens Tarseer. Each check uses one GitHub API
-  request per app, well within GitHub's limit of 60 requests per hour, and
-  background checks skip a round when few requests are left.
+  request per app, and background checks skip a round when few requests are
+  left (see *Known limitations*).
 - **Change the release file.** If a project renames its files, moves to a new
   repository, or you want another build (e.g. musl instead of glibc), pick the
   file again from the app's details. If the app is already on the latest
@@ -136,6 +136,13 @@ desktops yet. Based on how it is built:
   `xdg-desktop-portal-gtk`) and a notification daemon (e.g. mako, dunst) on
   desktops that don't provide them.
 
+Tarseer uses GitHub's API without an account, which allows 60 requests per
+hour per IP address, shared with every other program on that address (other
+computers behind the same router, a company network, or a provider's shared
+address). Each check uses one request per app, even when nothing changed, so
+about 50 apps is the practical ceiling for one check an hour. When the limit
+is reached, Tarseer tells you when to try again.
+
 ## Building
 
 Tarseer is built as a Flatpak against the GNOME 51 runtime:
@@ -176,14 +183,14 @@ the SDK:
 PYTHONPATH=src python3 -m unittest discover -s tests -t .
 ```
 
-To try the app without touching your real `~/.local`, set `TARSEER_DEV_ROOT`
-to a throwaway folder. Tarseer then keeps installs, menu entries and its config
-inside that folder:
+To try your changes, `tools/dev-run.sh` builds the Flatpak and runs it
+straight from the build folder, without installing it, so a Tarseer you
+installed from the repository stays as it is. Set `TARSEER_DEV_ROOT` to a
+throwaway folder and Tarseer keeps installs, menu entries and its config there
+instead of in your real `~/.local`:
 
 ```sh
-DEV=$HOME/tarseer-dev
-mkdir -p "$DEV"
-flatpak run --filesystem="$DEV" --env=TARSEER_DEV_ROOT="$DEV" io.github.davideb263.Tarseer
+TARSEER_DEV_ROOT=$HOME/tarseer-dev tools/dev-run.sh --build   # later runs: without --build
 ```
 
 ## Translations

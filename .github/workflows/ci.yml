@@ -1,0 +1,60 @@
+# Runs the unit tests and an unsigned Flatpak build on every push to dev and
+# every pull request to main. Branch protection on main requires both jobs, so
+# a release can only be merged once they pass. No secrets are used here: the
+# signed build lives in flatpak-repo.yml.
+
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_ID: io.github.davideb263.Tarseer
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Unit tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -t .
+
+      - name: Check that the versions agree
+        run: |
+          meson=$(sed -n "s/^ *version: '\(.*\)',/\1/p" meson.build | head -n1)
+          metainfo=$(grep -o '<release version="[^"]*"' data/$APP_ID.metainfo.xml.in | head -n1 | cut -d'"' -f2)
+          echo "meson.build: $meson, metainfo: $metainfo"
+          [ -n "$meson" ] && [ "$meson" = "$metainfo" ] || { echo "::error::meson.build and the newest metainfo release differ"; exit 1; }
+
+  flatpak:
+    name: Flatpak build
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: flatpak-builder --force-clean --disable-rofiles-fuse build-dir "$APP_ID.json"

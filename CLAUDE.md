@@ -65,9 +65,11 @@ Python + PyGObject, GTK4 + libadwaita 1.10, Blueprint UI files, Meson, Flatpak
   `X-Tarseer-App=<id>`; a foreign file with the same name is a conflict reported
   to the user, never overwritten. Legacy `tarseer-<id>.desktop` files are
   migrated at startup.
-- `TODO.md` is the backlog. Read it when planning work; when you finish an item,
-  move it to **Done** with the commit hash; add ideas/issues you discover. Commit
-  it together with the related change.
+- The backlog is GitHub Issues (`gh issue list`). Read the relevant issue when
+  planning work; reference it in the commit that finishes it (`Fixes #N`, which
+  closes it when it reaches `main`); file new ideas/issues you discover with
+  `gh issue create` (labels: `enhancement`, `bug`, `distribution`,
+  `other desktops`, `needs testing`, `on hold`). Write bare `@name` only for real logins.
 - Messages the user must act on go in an `Adw.AlertDialog`, not a toast
   (toasts truncate to one line).
 - The installed version is the release tag Tarseer recorded at install time;
@@ -76,4 +78,4 @@ Python + PyGObject, GTK4 + libadwaita 1.10, Blueprint UI files, Meson, Flatpak
 - Desktop integration goes through XDG portals or freedesktop standards
   (no GNOME Shell D-Bus, extensions or GNOME-only settings), lives in a `ui/`
   module and fails gracefully with a message, so other desktops stay possible
-  (see README "Known limitations" and TODO.md "Other desktops").
+  (see README "Known limitations" and the `other desktops` issues).

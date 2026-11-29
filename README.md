@@ -176,14 +176,14 @@ the SDK:
 PYTHONPATH=src python3 -m unittest discover -s tests -t .
 ```
 
-To try the app without touching your real `~/.local`, set `TARSEER_DEV_ROOT`
-to a throwaway folder. Tarseer then keeps installs, menu entries and its config
-inside that folder:
+To try your changes, `tools/dev-run.sh` builds the Flatpak and runs it
+straight from the build folder, without installing it, so a Tarseer you
+installed from the repository stays as it is. Set `TARSEER_DEV_ROOT` to a
+throwaway folder and Tarseer keeps installs, menu entries and its config there
+instead of in your real `~/.local`:
 
 ```sh
-DEV=$HOME/tarseer-dev
-mkdir -p "$DEV"
-flatpak run --filesystem="$DEV" --env=TARSEER_DEV_ROOT="$DEV" io.github.davideb263.Tarseer
+TARSEER_DEV_ROOT=$HOME/tarseer-dev tools/dev-run.sh --build   # later runs: without --build
 ```
 
 ## Translations

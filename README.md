@@ -30,9 +30,9 @@ releases of your tarballs as soon as they come out.
   <img src="data/screenshots/main.png" width="600" alt="Tarseer's main window: three apps, two with updates waiting">
 </p>
 
-> **Status:** 1.0.1. Tarseer isn't on Flathub: install it from its own Flatpak
-> repository (see [Installing](#installing)). See [TODO.md](TODO.md) for what's
-> planned.
+> **Status:** 1.0.2. Tarseer isn't on Flathub: install it from its own Flatpak
+> repository (see [Installing](#installing)). See the [issues](https://github.com/davideb263/Tarseer/issues)
+> for what's planned.
 
 ## Features
 

@@ -50,8 +50,9 @@ parser.add_argument("--add-shots", metavar="PREFIX",
                     help="with --add: save PREFIX-repo.png, -asset.png, -progress.png, -review.png")
 parser.add_argument("--add-name", help="with --add: override the suggested name")
 parser.add_argument("--details", metavar="APP_ID", help="finally open the details dialog of APP_ID")
-parser.add_argument("--details-action", choices=["rollback", "remove-confirm", "remove", "change-file"],
+parser.add_argument("--details-action", choices=["rollback", "remove-confirm", "remove", "change-file", "icon-list"],
                     help="with --details: press a button (remove-confirm only shows the alert; "
+                         "icon-list opens the Icon dropdown and screenshots its list to --popup-shot; "
                          "change-file screenshots the file picker, then picks --pick-file)")
 parser.add_argument("--details-repo", metavar="REPO",
                     help="with --details: change the repository (screenshots the file picker if one opens)")
@@ -60,6 +61,7 @@ parser.add_argument("--reinstall-response", choices=["later", "reinstall"],
                     help="with change-file: answer the 'Reinstall now?' alert (when the tag is the latest)")
 parser.add_argument("--reinstall-shot", metavar="PATH", help="screenshot of the 'Reinstall now?' alert")
 parser.add_argument("--pick-file", metavar="NAME", help="file to choose in the picker (default: preselected)")
+parser.add_argument("--popup-shot", metavar="PATH", help="with icon-list: screenshot of the open list")
 parser.add_argument("--details-shot", metavar="PATH", help="with --details: screenshot before the action")
 parser.add_argument("--details-bottom-shot", metavar="PATH",
                     help="with --details: also screenshot scrolled to the bottom")
@@ -223,6 +225,22 @@ def drive_details(win, then):
             dialog.on_remove()
         elif args.details_action == "remove":
             dialog._on_remove_response(None, "remove")
+        elif args.details_action == "icon-list":
+            dialog.icon_row.activate()
+
+            def popover():
+                stack = [dialog.icon_row]
+                while stack:
+                    widget = stack.pop()
+                    if isinstance(widget, Gtk.Popover):
+                        return widget if widget.get_mapped() else None
+                    child = widget.get_first_child()
+                    while child:
+                        stack.append(child)
+                        child = child.get_next_sibling()
+                return None
+            return wait_for(popover, lambda: GLib.timeout_add(600, lambda: (
+                screenshot(popover(), args.popup_shot or args.out), screenshot(win, args.out), app.quit())[-1] and False))
         elif args.details_action == "change-file":
             dialog.on_change_file()
             return wait_for(picker, lambda: use_picker(answer_reinstall if args.reinstall_response else after))

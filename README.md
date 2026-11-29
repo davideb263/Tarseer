@@ -30,7 +30,7 @@ releases of your tarballs as soon as they come out.
   <img src="data/screenshots/main.png" width="600" alt="Tarseer's main window: three apps, two with updates waiting">
 </p>
 
-> **Status:** 1.0.2. Tarseer isn't on Flathub: install it from its own Flatpak
+> **Status:** 1.1.0. Tarseer isn't on Flathub: install it from its own Flatpak
 > repository (see [Installing](#installing)). See the [issues](https://github.com/davideb263/Tarseer/issues)
 > for what's planned.
 
@@ -54,17 +54,13 @@ releases of your tarballs as soon as they come out.
   Background* in *Preferences* and Tarseer starts without a window when you
   log in. It checks once at login, or keeps checking every 6 hours, 12 hours
   or once a day. When it finds versions you haven't heard about yet, it sends
-  one notification; clicking it opens Tarseer. Repeated checks reuse GitHub's
-  previous answer, so with an access token unchanged releases don't count
-  against the request limit.
+  one notification; clicking it opens Tarseer. Each check uses one GitHub API
+  request per app, well within GitHub's limit of 60 requests per hour, and
+  background checks skip a round when few requests are left.
 - **Change the release file.** If a project renames its files, moves to a new
   repository, or you want another build (e.g. musl instead of glibc), pick the
   file again from the app's details. If the app is already on the latest
   version, Tarseer offers to reinstall it with the new file right away.
-- **Optional GitHub token.** Without one, GitHub allows 60 API requests per
-  hour (one per app for each check). A fine-grained token with no extra
-  permissions, added in *Preferences*, raises this to 5,000. It is kept in your
-  keyring and only sent to the GitHub API, never with downloads.
 - **Rollback.** The previous version is kept as a backup. *Restore* swaps
   back to it, and you can swap again afterwards.
 - **Safe on disk.** Archives are extracted to a staging folder and moved
@@ -139,10 +135,6 @@ desktops yet. Based on how it is built:
 - **Notifications** need a Notification portal backend (e.g.
   `xdg-desktop-portal-gtk`) and a notification daemon (e.g. mako, dunst) on
   desktops that don't provide them.
-- **The GitHub token** is stored through the Secret Service, so it needs
-  GNOME Keyring, KWallet (5.97 or later) or another Secret Service provider.
-  Without one, the token can't be saved. Tarseer still works without a token,
-  with GitHub's lower request limit.
 
 ## Building
 
@@ -156,7 +148,7 @@ flatpak run io.github.davideb263.Tarseer
 
 The Flatpak has network access plus write access to `~/.local/opt` and
 `~/.local/share/applications`, and nothing else on the host filesystem.
-Notifications, starting at login, the keyring and opening links go through
+Notifications, starting at login and opening links go through
 XDG portals, without other D-Bus access.
 
 Keep in mind that the apps Tarseer installs are ordinary programs, not

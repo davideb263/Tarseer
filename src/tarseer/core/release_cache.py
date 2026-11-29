@@ -1,5 +1,5 @@
 """The last GitHub reply per repository, kept on disk so the next check can
-ask "changed since?" (with a token, a 304 answer costs no rate limit)."""
+ask "changed since?" (a 304 answer saves downloading the release again)."""
 
 from __future__ import annotations
 

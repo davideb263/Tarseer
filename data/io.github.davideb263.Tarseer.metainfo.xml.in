@@ -17,10 +17,6 @@
       <li>Updates one app or all of them, keeping the previous version to go back to</li>
       <li>Never overwrites menu entries it didn't create</li>
     </ul>
-    <p>
-      An optional GitHub access token, kept in your keyring, raises the limit on
-      how often Tarseer can check for updates.
-    </p>
   </description>
   <branding>
     <color type="primary" scheme_preference="light">#f6d9a5</color>
@@ -33,20 +29,20 @@
   <!-- Pinned to the release tag: retake them with tools/dev_screenshot.py when the UI changes. -->
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.0.0/data/screenshots/main.png</image>
+      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.1.0/data/screenshots/main.png</image>
       <caption>Your apps, with updates waiting</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.0.0/data/screenshots/add.png</image>
+      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.1.0/data/screenshots/add.png</image>
       <caption>Adding an app picks the right file for your computer</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.0.0/data/screenshots/details.png</image>
+      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.1.0/data/screenshots/details.png</image>
       <caption>Change the program, icon or release file of an app</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.0.0/data/screenshots/preferences.png</image>
-      <caption>Background checks and an optional GitHub token</caption>
+      <image>https://raw.githubusercontent.com/davideb263/Tarseer/v1.1.0/data/screenshots/preferences.png</image>
+      <caption>Check for updates in the background</caption>
     </screenshot>
   </screenshots>
   <developer id="io.github.davideb263">
@@ -58,6 +54,11 @@
   <launchable type="desktop-id">io.github.davideb263.Tarseer.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.0" date="2026-11-29">
+      <description translate="no">
+        <p>Tarseer no longer uses a GitHub access token. Update checks stay well within GitHub's limit without one, and Tarseer no longer needs a keyring, so it works on more desktops and window managers. The token section and the request counter are gone from Preferences.</p>
+      </description>
+    </release>
     <release version="1.0.2" date="2026-11-29">
       <description translate="no">
         <p>Icons are easier to pick: the Icon list shows a preview and each file's name, with its folder underneath, instead of long paths that got cut off.</p>

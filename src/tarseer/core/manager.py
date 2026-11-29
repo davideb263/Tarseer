@@ -99,16 +99,16 @@ class AppManager:
     # ── Network ──────────────────────────────────────────────────────────────
     def fetch_latest(self, repo: str) -> Release:
         """Latest release of `repo`. Asks GitHub "changed since?" when an earlier
-        reply is cached: with a token that costs no rate limit if it didn't."""
+        reply is cached, which saves downloading it again if it didn't."""
         release = github.get_latest_release(repo, cached=self._release_cache.get(repo))
         self._release_cache.put(repo, release)
         return release
 
     def has_quota_for(self, apps: list[ManagedApp] | None = None) -> bool:
         """Whether checking `apps` (default: all) leaves QUOTA_MARGIN requests of
-        the GitHub API limit. Counts every app as a request: without a token even
-        a "not modified" reply uses one.
-        Raises like rate_limit()."""
+        the GitHub API limit. Counts every app as a request: even a "not
+        modified" reply uses one.
+        Raises GitHubError if the limit can't be read."""
         count = len(self._apps) if apps is None else len(apps)
         return github.get_rate_limit().remaining >= count + QUOTA_MARGIN
 
@@ -128,9 +128,9 @@ class AppManager:
         """Look up the latest release of `apps` (default: all), a few at a time.
 
         Each result is cached (see last_check) and passed to `on_result` from a
-        worker thread as soon as it is known. A rate limit or rejected token is
-        the same for every app: once one is hit, the apps not yet looked up get
-        that error without sending a request.
+        worker thread as soon as it is known. A rate limit is the same for every
+        app: once one is hit, the apps not yet looked up get that error without
+        sending a request.
         """
         apps = self.apps if apps is None else list(apps)
         fatal: list[Exception] = []  # the error every remaining app gets
@@ -144,7 +144,7 @@ class AppManager:
                 try:
                     result = CheckResult(release=self.fetch_latest(repo), checked_at=time.time())
                 except Exception as e:  # noqa: BLE001 - reported per app
-                    if isinstance(e, (github.RateLimitError, github.TokenRejectedError)):
+                    if isinstance(e, github.RateLimitError):
                         with fatal_lock:
                             fatal.append(e)
                     result = CheckResult(error=e, checked_at=time.time())
@@ -164,20 +164,6 @@ class AppManager:
             return {}
         with ThreadPoolExecutor(max_workers=max(1, min(workers, len(apps)))) as pool:
             return dict(zip((a.id for a in apps), pool.map(check, apps)))
-
-    @staticmethod
-    def rate_limit(token: str | None = None) -> github.RateLimit:
-        """API quota for `token`, or for the token in use. Validates a token too."""
-        return github.get_rate_limit(token)
-
-    @staticmethod
-    def set_token(token: str | None) -> None:
-        """Use `token` (None: none) for GitHub API requests from now on."""
-        github.set_token(token)
-
-    @staticmethod
-    def has_token() -> bool:
-        return github.has_token()
 
     # ── Mutations ────────────────────────────────────────────────────────────
     def install(

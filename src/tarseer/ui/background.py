@@ -26,8 +26,6 @@ TICK = 15 * 60
 # "At login only": tries before giving up when a check fails (e.g. offline).
 LOGIN_RETRIES = 3
 RETRY_DELAY = 5 * 60
-# How long a check waits for the keyring before going on without the token.
-TOKEN_TIMEOUT = 30
 
 
 def _log(message: str) -> None:
@@ -195,6 +193,4 @@ class BackgroundService:
             _log(f"check failed: {error}")
             done(False)
 
-        self.app.when_token_ready(
-            lambda: run_task(manager.check_if_quota, on_success=on_success, on_error=on_error),
-            timeout=TOKEN_TIMEOUT)
+        run_task(manager.check_if_quota, on_success=on_success, on_error=on_error)

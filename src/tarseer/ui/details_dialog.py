@@ -48,6 +48,7 @@ class DetailsDialog(Adw.Dialog):
     launcher_group: Adw.PreferencesGroup = Gtk.Template.Child()
     exec_row: Adw.ComboRow = Gtk.Template.Child()
     icon_row: Adw.ComboRow = Gtk.Template.Child()
+    wm_class_row: Adw.EntryRow = Gtk.Template.Child()
     folder_row: Adw.ActionRow = Gtk.Template.Child()
     remove_button: Gtk.Button = Gtk.Template.Child()
 
@@ -81,6 +82,7 @@ class DetailsDialog(Adw.Dialog):
         self.previous_row.set_visible(can_rollback)
         self.previous_row.set_subtitle(app.previous_tag or _("Unknown version"))
         self.folder_row.set_subtitle(_home_short(install_dir))
+        self.wm_class_row.set_text(app.wm_class or "")
 
         self._loading = True
         self._update_sensitivity()
@@ -323,10 +325,35 @@ class DetailsDialog(Adw.Dialog):
             if error is not None:  # conflicts and bad paths alike
                 show_launcher_warnings(self, [str(error)])
             self.launcher.show_icon(self.icon)
+            self.wm_class_row.set_text(self.app.wm_class or "")  # may be re-detected
             self.emit("app-changed", self.app, None)
 
         run_task(self.manager.set_launcher, self.app, executable, icon,
                  on_success=lambda _r: finish(), on_error=finish)
+
+    @Gtk.Template.Callback()
+    def on_wm_class_apply(self, *_args) -> None:
+        if not self._start():
+            self.wm_class_row.set_text(self.app.wm_class or "")
+            return
+
+        def on_success(_result):
+            self._finish()
+            self.wm_class_row.set_text(self.app.wm_class or "")
+            if self.app.wm_class_custom:
+                self.toast(_("Window class changed. Restart the app to see the change."))
+            elif self.app.wm_class:
+                self.toast(_("Using the window class from the app’s files"))
+            else:
+                self.toast(_("Window class removed"))
+
+        def on_error(error: Exception):
+            self._finish()
+            self.wm_class_row.set_text(self.app.wm_class or "")
+            show_error(self, _("Window Class Not Changed"), error)
+
+        run_task(self.manager.set_wm_class, self.app, self.wm_class_row.get_text(),
+                 on_success=on_success, on_error=on_error)
 
     # ── Files ────────────────────────────────────────────────────────────────
     @Gtk.Template.Callback()

@@ -34,7 +34,7 @@ Python + PyGObject, GTK4 + libadwaita 1.10, Blueprint UI files, Meson, Flatpak
   docstring; supports `--check`, `--update <id>`, `--progress-shot`,
   `--add <repo> --add-shots <prefix>` to walk the Add App dialog, `--background-check`,
   `--preferences <png> [--pref-background on|off --pref-frequency <i>]`, `--details <id>`
-  with `--details-action rollback|remove-confirm|remove`). Read the PNG
+  with `--details-action rollback|remove-confirm|remove|wm-class-help`, `--details-wm-class <value>`). Read the PNG
   to verify layout instead of assuming it looks right.
 - `meson`/`blueprint-compiler` are NOT on the host (Bluefin); they exist only inside
   `org.gnome.Sdk//51`. To run an SDK tool: `flatpak run --filesystem="$PWD" --command=<tool> org.gnome.Sdk//51 ...`

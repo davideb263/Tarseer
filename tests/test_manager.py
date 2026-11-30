@@ -250,6 +250,28 @@ class ManagerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager.set_repo(app, "not a repo")
 
+    def test_wm_class_detected_and_set_by_user(self):
+        manager = AppManager(self.paths)
+        app = self.new_app(manager)
+        shipped = {"Sparrow/sparrow.desktop":
+                   b"[Desktop Entry]\nExec=/opt/sparrow/bin/Sparrow %U\nStartupWMClass=Sparrow\n"}
+        manager.install(app, self.release("2.4.2", shipped))
+        entry = self.paths.applications_dir / "sparrow.desktop"
+        self.assertEqual((app.wm_class, app.wm_class_custom), ("Sparrow", False))
+        self.assertIn("StartupWMClass=Sparrow\n", entry.read_text())
+
+        manager.set_wm_class(app, "  sparrow-desktop ")
+        self.assertEqual((app.wm_class, app.wm_class_custom), ("sparrow-desktop", True))
+        self.assertIn("StartupWMClass=sparrow-desktop\n", entry.read_text())
+        manager.install(app, self.release("2.5.0"))  # updates keep the user's value
+        self.assertEqual(app.wm_class, "sparrow-desktop")
+        reloaded = AppManager(self.paths).get("sparrow")
+        self.assertEqual((reloaded.wm_class, reloaded.wm_class_custom), ("sparrow-desktop", True))
+
+        manager.set_wm_class(app, "")  # back to detection; 2.5.0 ships no entry
+        self.assertEqual((app.wm_class, app.wm_class_custom), (None, False))
+        self.assertNotIn("StartupWMClass", entry.read_text())
+
     def test_set_asset_pattern_and_repo_with_pattern(self):
         manager = AppManager(self.paths)
         app = self.new_app(manager)

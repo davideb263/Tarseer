@@ -88,6 +88,35 @@ template $TarseerDetailsDialog: Adw.Dialog {
             title: _("Icon");
             enable-search: true;
           }
+
+          Adw.EntryRow wm_class_row {
+            title: _("Window Class");
+            show-apply-button: true;
+            apply => $on_wm_class_apply();
+
+            [suffix]
+            MenuButton {
+              icon-name: "help-about-symbolic";
+              tooltip-text: _("About the Window Class");
+              valign: center;
+
+              popover: Popover {
+                Label {
+                  label: _("If the app’s windows show a generic icon in the dock, enter the window class the app uses (for calibre: calibre-gui). On GNOME, Looking Glass (Alt+F2, then “lg”) lists it in its Windows tab.\n\nLeave it empty to use the one in the app’s own files, if it has one.");
+                  wrap: true;
+                  max-width-chars: 40;
+                  margin-start: 6;
+                  margin-end: 6;
+                  margin-top: 6;
+                  margin-bottom: 6;
+                }
+              };
+
+              styles [
+                "flat",
+              ]
+            }
+          }
         }
 
         Adw.PreferencesGroup general_group {

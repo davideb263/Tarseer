@@ -107,6 +107,34 @@ class DesktopTest(unittest.TestCase):
         self.assertEqual(desktop.rank_executables(app_dir, "linked"), ["app", "same"])
         self.assertEqual(desktop.rank_icons(app_dir, "linked"), [])
 
+    def test_wm_class_detected_from_shipped_entries(self):
+        write_tree(self.dir, {
+            "blender": ELF,
+            "blender.desktop": b"[Desktop Entry]\nName=Blender\nExec=blender %f\nStartupWMClass=Blender\n",
+            "share/applications/thumbnailer.desktop":
+                b"[Desktop Entry]\nExec=\"/x/blender-thumbnailer\"\nStartupWMClass=Thumb\n",
+            "other.desktop": b"[Desktop Action new]\nStartupWMClass=Wrong\n",
+        }, executables=("blender",))
+        self.assertEqual(desktop.detect_wm_class(self.dir, "blender"), "Blender")
+        self.assertEqual(desktop.detect_wm_class(self.dir, "bin/blender-thumbnailer"), "Thumb")
+        # No entry runs the program and the shipped ones disagree: don't guess.
+        self.assertIsNone(desktop.detect_wm_class(self.dir, "other"))
+        (self.dir / "share/applications/thumbnailer.desktop").unlink()
+        self.assertEqual(desktop.detect_wm_class(self.dir, "other"), "Blender")
+
+    def test_no_shipped_entry_no_wm_class(self):
+        write_tree(self.dir, {"calibre": ELF}, executables=("calibre",))
+        self.assertIsNone(desktop.detect_wm_class(self.dir, "calibre"))
+
+    def test_wm_class_written_to_entry(self):
+        app = ManagedApp(id="calibre", name="Calibre", repo="o/r", asset_pattern=".*",
+                         executable="calibre")
+        self.assertNotIn("StartupWMClass", desktop.render_desktop_entry(app, self.dir))
+        app.wm_class = "calibre-gui\nTerminal=true"
+        text = desktop.render_desktop_entry(app, self.dir)
+        self.assertIn("StartupWMClass=calibre-gui Terminal=true\n", text)
+        self.assertTrue(text.endswith("X-Tarseer-App=calibre\n"))
+
     def test_write_and_remove_entry(self):
         app = ManagedApp(id="a", name="A", repo="o/r", asset_pattern=".*", executable="a")
         apps_dir = self.dir / "applications"

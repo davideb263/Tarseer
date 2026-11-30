@@ -172,6 +172,59 @@ def guess_icon(install_dir: Path, hint: str) -> str | None:
     return ranked[0] if ranked else None
 
 
+MAX_DESKTOP_FILE_SIZE = 64 * 1024
+
+
+def _read_desktop_entry(path: Path) -> dict[str, str]:
+    """The untranslated keys of a .desktop file's [Desktop Entry] group."""
+    try:
+        if path.stat().st_size > MAX_DESKTOP_FILE_SIZE:
+            return {}
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    keys, in_group = {}, False
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            in_group = line == "[Desktop Entry]"
+        elif in_group and "=" in line and not line.startswith("#"):
+            key, value = line.split("=", 1)
+            keys.setdefault(key.strip(), value.strip())
+    return keys
+
+
+def _exec_program(exec_line: str) -> str:
+    """Base name of the program an Exec= line runs (good enough to compare)."""
+    first = exec_line.strip().split(maxsplit=1)[0] if exec_line.strip() else ""
+    return os.path.basename(first.strip("\"'"))
+
+
+def clean_wm_class(value: str) -> str:
+    return _CONTROL_CHARS.sub("", value).strip()
+
+
+def detect_wm_class(install_dir: Path, executable: str | None) -> str | None:
+    """StartupWMClass from a .desktop file the app ships, preferring one that runs
+    `executable`. None if the app ships none (many tarballs don't)."""
+    found = []
+    for path, _depth in _walk(install_dir, MAX_ICON_DEPTH, ICON_SKIP_DIRS):
+        if path.suffix != ".desktop":
+            continue
+        entry = _read_desktop_entry(path)
+        wm_class = clean_wm_class(entry.get("StartupWMClass", ""))
+        if wm_class:
+            found.append((entry.get("Exec", ""), wm_class))
+    if executable:
+        program = os.path.basename(executable)
+        for exec_line, wm_class in found:
+            if _exec_program(exec_line) == program:
+                return wm_class
+    # Several unrelated entries (e.g. one per bundled tool): don't guess.
+    classes = {wm_class for _exec, wm_class in found}
+    return classes.pop() if len(classes) == 1 else None
+
+
 def _quote_exec_arg(arg: str) -> str:
     """Quote per the Desktop Entry spec, then escape for the key-file level.
     A literal '%' must be '%%' (even inside quotes), or it reads as a field code."""
@@ -231,8 +284,10 @@ def render_desktop_entry(app: ManagedApp, install_dir: Path) -> str:
         f"Path={_escape_value(str(install_dir))}",
         f"Icon={_escape_value(str(install_dir / app.icon)) if app.icon else 'application-x-executable'}",
         "Terminal=false",
-        f"X-Tarseer-App={app.id}",
     ]
+    if app.wm_class:
+        lines.append(f"StartupWMClass={_escape_value(app.wm_class)}")
+    lines.append(f"X-Tarseer-App={app.id}")
     return "\n".join(lines) + "\n"
 
 

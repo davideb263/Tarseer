@@ -54,6 +54,11 @@
   <launchable type="desktop-id">io.github.davideb263.Tarseer.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.2.0" date="2026-11-30">
+      <description translate="no">
+        <p>Apps whose windows showed a generic icon in the dock can now be matched to their menu entry. Tarseer reads the window class from the app's own files when it ships one, and the details dialog has a new Window Class setting to enter it by hand (for calibre: calibre-gui).</p>
+      </description>
+    </release>
     <release version="1.1.1" date="2026-11-29">
       <description translate="no">
         <p>Clicking an update notification no longer checks every app again right after the background check that sent it: Tarseer shows what that check found, saving GitHub requests. When GitHub doesn't say when its rate limit resets, the message now suggests trying again within the hour.</p>

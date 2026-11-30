@@ -67,6 +67,10 @@ class ManagedApp:
     executable: str | None = None    # path relative to the install dir
     icon: str | None = None          # path relative to the install dir
     desktop_file: str | None = None  # name of the .desktop file Tarseer wrote (and owns)
+    # StartupWMClass of the menu entry, so docks match the app's windows to it.
+    # Detected from .desktop files the app ships unless the user set it (wm_class_custom).
+    wm_class: str | None = None
+    wm_class_custom: bool = False
 
     def to_dict(self) -> dict:
         return asdict(self)

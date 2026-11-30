@@ -290,10 +290,23 @@ class AppManager:
                 raise InstallError(_("{name} is not a file inside {folder}").format(name=rel, folder=target))
         with self._lock:
             app.executable, app.icon = executable, icon
+            self._detect_wm_class(app)  # another program may ship its own entry
             try:
                 self._write_launcher(app, strict=True)
             finally:
                 self._save()
+
+    def set_wm_class(self, app: ManagedApp, wm_class: str) -> None:
+        """Set the menu entry's StartupWMClass; an empty value goes back to detecting it."""
+        wm_class = desktop.clean_wm_class(wm_class)
+        with self._lock:
+            app.wm_class_custom = bool(wm_class)
+            if wm_class:
+                app.wm_class = wm_class
+            else:
+                self._detect_wm_class(app)
+            self._write_launcher(app)  # conflicts were already reported at install time
+            self._save()
 
     def set_name(self, app: ManagedApp, name: str) -> None:
         name = name.strip()
@@ -335,6 +348,11 @@ class AppManager:
             app.icon = None
         if not app.icon:
             app.icon = desktop.guess_icon(target, app.name)
+        self._detect_wm_class(app)
+
+    def _detect_wm_class(self, app: ManagedApp) -> None:
+        if not app.wm_class_custom:
+            app.wm_class = desktop.detect_wm_class(self.install_dir(app), app.executable)
 
     @staticmethod
     def _usable(target: Path, rel: str) -> bool:

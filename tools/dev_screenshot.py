@@ -49,12 +49,16 @@ parser.add_argument("--add-shots", metavar="PREFIX",
                     help="with --add: save PREFIX-repo.png, -asset.png, -progress.png, -review.png")
 parser.add_argument("--add-name", help="with --add: override the suggested name")
 parser.add_argument("--details", metavar="APP_ID", help="finally open the details dialog of APP_ID")
-parser.add_argument("--details-action", choices=["rollback", "remove-confirm", "remove", "change-file", "icon-list"],
+parser.add_argument("--details-action", choices=["rollback", "remove-confirm", "remove", "change-file", "icon-list",
+                                                     "wm-class-help"],
                     help="with --details: press a button (remove-confirm only shows the alert; "
-                         "icon-list opens the Icon dropdown and screenshots its list to --popup-shot; "
+                         "icon-list opens the Icon dropdown and screenshots its list to --popup-shot, "
+                         "wm-class-help does the same with the Window Class help; "
                          "change-file screenshots the file picker, then picks --pick-file)")
 parser.add_argument("--details-repo", metavar="REPO",
                     help="with --details: change the repository (screenshots the file picker if one opens)")
+parser.add_argument("--details-wm-class", metavar="VALUE",
+                    help="with --details: apply VALUE in the Window Class row ('' to go back to detection)")
 parser.add_argument("--picker-shot", metavar="PATH", help="screenshot of the release file picker")
 parser.add_argument("--reinstall-response", choices=["later", "reinstall"],
                     help="with change-file: answer the 'Reinstall now?' alert (when the tag is the latest)")
@@ -208,11 +212,25 @@ def drive_details(win, then):
             dialog.on_remove()
         elif args.details_action == "remove":
             dialog._on_remove_response(None, "remove")
-        elif args.details_action == "icon-list":
-            dialog.icon_row.activate()
+        elif args.details_action in ("icon-list", "wm-class-help"):
+            if args.details_action == "icon-list":
+                dialog.icon_row.activate()
+                owner = dialog.icon_row
+            else:
+                owner = dialog.wm_class_row
+                stack = [owner]
+                while stack:
+                    widget = stack.pop()
+                    if isinstance(widget, Gtk.MenuButton):
+                        widget.popup()
+                        break
+                    child = widget.get_first_child()
+                    while child:
+                        stack.append(child)
+                        child = child.get_next_sibling()
 
             def popover():
-                stack = [dialog.icon_row]
+                stack = [owner]
                 while stack:
                     widget = stack.pop()
                     if isinstance(widget, Gtk.Popover):
@@ -227,6 +245,9 @@ def drive_details(win, then):
         elif args.details_action == "change-file":
             dialog.on_change_file()
             return wait_for(picker, lambda: use_picker(answer_reinstall if args.reinstall_response else after))
+        if args.details_wm_class is not None:
+            dialog.wm_class_row.set_text(args.details_wm_class)
+            dialog.on_wm_class_apply()
         if args.details_repo:
             dialog.repo_row.set_text(args.details_repo)
             dialog.on_repo_apply()

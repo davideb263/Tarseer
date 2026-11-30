@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tarseer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:02+0100\n"
+"POT-Creation-Date: 2026-11-30 09:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -99,23 +99,23 @@ msgstr ""
 msgid "Could not read {path}: invalid app id “{id}”"
 msgstr ""
 
-#: src/tarseer/core/desktop.py:196
+#: src/tarseer/core/desktop.py:249
 #, python-brace-format
 msgid ""
 "{path} already exists and was not created by Tarseer. Remove or rename it so "
 "Tarseer can add {name} to the app grid."
 msgstr ""
 
-#: src/tarseer/core/desktop.py:221
+#: src/tarseer/core/desktop.py:274
 msgid "App has no executable set"
 msgstr ""
 
-#: src/tarseer/core/desktop.py:224
+#: src/tarseer/core/desktop.py:277
 #, python-brace-format
 msgid "Unusable file name for a menu entry: “{name}”"
 msgstr ""
 
-#: src/tarseer/core/desktop.py:229
+#: src/tarseer/core/desktop.py:282
 #, python-brace-format
 msgid "Installed by Tarseer from github.com/{repo}"
 msgstr ""
@@ -263,7 +263,7 @@ msgid ""
 "After a restart it may show the old version."
 msgstr ""
 
-#: src/tarseer/core/manager.py:259 src/tarseer/core/manager.py:391
+#: src/tarseer/core/manager.py:259 src/tarseer/core/manager.py:409
 #, python-brace-format
 msgid "Could not save settings: {error}"
 msgstr ""
@@ -278,11 +278,11 @@ msgstr ""
 msgid "{name} is not a file inside {folder}"
 msgstr ""
 
-#: src/tarseer/core/manager.py:301
+#: src/tarseer/core/manager.py:314
 msgid "The name cannot be empty"
 msgstr ""
 
-#: src/tarseer/core/manager.py:384
+#: src/tarseer/core/manager.py:402
 #, python-brace-format
 msgid "Could not update the app grid entry for {name}: {error}"
 msgstr ""
@@ -345,7 +345,7 @@ msgstr ""
 msgid "Choose File"
 msgstr ""
 
-#: src/tarseer/ui/add_dialog.blp:62 src/tarseer/ui/details_dialog.blp:97
+#: src/tarseer/ui/add_dialog.blp:62 src/tarseer/ui/details_dialog.blp:126
 msgid "Name"
 msgstr ""
 
@@ -365,7 +365,7 @@ msgstr ""
 msgid "Installing…"
 msgstr ""
 
-#: src/tarseer/ui/add_dialog.blp:114 src/tarseer/ui/details_dialog.py:356
+#: src/tarseer/ui/add_dialog.blp:114 src/tarseer/ui/details_dialog.py:383
 msgid "_Cancel"
 msgstr ""
 
@@ -392,7 +392,7 @@ msgstr ""
 msgid "_Done"
 msgstr ""
 
-#: src/tarseer/ui/add_dialog.py:80 src/tarseer/ui/details_dialog.py:147
+#: src/tarseer/ui/add_dialog.py:80 src/tarseer/ui/details_dialog.py:149
 msgid "Enter a repository like “owner/name” or a github.com link"
 msgstr ""
 
@@ -405,7 +405,7 @@ msgstr ""
 msgid "Looking up releases…"
 msgstr ""
 
-#: src/tarseer/ui/add_dialog.py:101 src/tarseer/ui/details_dialog.py:218
+#: src/tarseer/ui/add_dialog.py:101 src/tarseer/ui/details_dialog.py:220
 msgid "Could Not Look Up Releases"
 msgstr ""
 
@@ -494,8 +494,8 @@ msgstr ""
 msgid "Up to date"
 msgstr ""
 
-#: src/tarseer/ui/app_row.py:54 src/tarseer/ui/details_dialog.py:79
-#: src/tarseer/ui/details_dialog.py:82
+#: src/tarseer/ui/app_row.py:54 src/tarseer/ui/details_dialog.py:80
+#: src/tarseer/ui/details_dialog.py:83
 msgid "Unknown version"
 msgstr ""
 
@@ -562,92 +562,109 @@ msgstr ""
 msgid "Switch back to the previous version. You can switch again afterwards."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:94
+#: src/tarseer/ui/details_dialog.blp:93
+msgid "Window Class"
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.blp:100
+msgid "About the Window Class"
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.blp:105
+msgid ""
+"If the app’s windows show a generic icon in the dock, enter the window class "
+"the app uses (for calibre: calibre-gui). On GNOME, Looking Glass (Alt+F2, "
+"then “lg”) lists it in its Windows tab.\n"
+"\n"
+"Leave it empty to use the one in the app’s own files, if it has one."
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.blp:123
 msgid "General"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:103
+#: src/tarseer/ui/details_dialog.blp:132
 msgid "GitHub Repository"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:109
+#: src/tarseer/ui/details_dialog.blp:138
 msgid "Release File Pattern"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:119
+#: src/tarseer/ui/details_dialog.blp:148
 msgid "_Change…"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:122
+#: src/tarseer/ui/details_dialog.blp:151
 msgid "Choose another file from the latest release"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:129
+#: src/tarseer/ui/details_dialog.blp:158
 msgid "Files"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:132
+#: src/tarseer/ui/details_dialog.blp:161
 msgid "Install Folder"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:143
+#: src/tarseer/ui/details_dialog.blp:172
 msgid "Open Folder"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.blp:156
+#: src/tarseer/ui/details_dialog.blp:185
 msgid "_Remove App"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:119
+#: src/tarseer/ui/details_dialog.py:121
 #, python-brace-format
 msgid ""
 "{name} is busy with another operation, so nothing was changed. Try again "
 "when it has finished."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:136
+#: src/tarseer/ui/details_dialog.py:138
 msgid "Name Not Changed"
 msgstr ""
 
 #. The new repository names its files differently: pick the file again.
-#: src/tarseer/ui/details_dialog.py:164
+#: src/tarseer/ui/details_dialog.py:166
 #, python-brace-format
 msgid ""
 "No file in this repository's latest release matches the one {name} used "
 "before. Choose the file to download from now on."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:174 src/tarseer/ui/details_dialog.py:185
-#: src/tarseer/ui/details_dialog.py:198
+#: src/tarseer/ui/details_dialog.py:176 src/tarseer/ui/details_dialog.py:187
+#: src/tarseer/ui/details_dialog.py:200
 msgid "Repository Not Changed"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:180
+#: src/tarseer/ui/details_dialog.py:182
 msgid "Repository not changed"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:191
+#: src/tarseer/ui/details_dialog.py:193
 msgid "Repository changed"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:228
+#: src/tarseer/ui/details_dialog.py:230
 msgid "No Usable Files"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:229
+#: src/tarseer/ui/details_dialog.py:231
 #, python-brace-format
 msgid "Release {tag} of {repo} has no tarball files."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:240 src/tarseer/ui/details_dialog.py:254
+#: src/tarseer/ui/details_dialog.py:242 src/tarseer/ui/details_dialog.py:256
 msgid "Release File Not Changed"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:250 src/tarseer/ui/details_dialog.py:280
+#: src/tarseer/ui/details_dialog.py:252 src/tarseer/ui/details_dialog.py:282
 msgid "Release file changed. It is used from the next update."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:260
+#: src/tarseer/ui/details_dialog.py:262
 #, python-brace-format
 msgid ""
 "{tag} is already the latest version, so the new release file would only be "
@@ -655,61 +672,77 @@ msgid ""
 msgstr ""
 
 #. Reinstalling keeps the backup: it holds an older version than the current files.
-#: src/tarseer/ui/details_dialog.py:264 src/tarseer/ui/details_dialog.py:295
+#: src/tarseer/ui/details_dialog.py:266 src/tarseer/ui/details_dialog.py:297
 msgid "the previous version"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:265
+#: src/tarseer/ui/details_dialog.py:267
 #, python-brace-format
 msgid ""
 "Reinstalling downloads it now and replaces the current files. You can still "
 "roll back to {previous}."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:268
+#: src/tarseer/ui/details_dialog.py:270
 msgid ""
 "Reinstalling downloads it now. The current files are kept as the previous "
 "version, so you can roll back to them."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:270
+#: src/tarseer/ui/details_dialog.py:272
 #, python-brace-format
 msgid "Reinstall {name} Now?"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:272
+#: src/tarseer/ui/details_dialog.py:274
 msgid "_Later"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:273
+#: src/tarseer/ui/details_dialog.py:275
 msgid "_Reinstall"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:285
+#: src/tarseer/ui/details_dialog.py:287
 #, python-brace-format
 msgid "{name} Not Reinstalled"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:300
+#: src/tarseer/ui/details_dialog.py:302
 #, python-brace-format
 msgid "Switched to {tag}"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:307
+#: src/tarseer/ui/details_dialog.py:309
 msgid "Could Not Switch Versions"
 msgstr ""
 
+#: src/tarseer/ui/details_dialog.py:344
+msgid "Window class changed. Restart the app to see the change."
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.py:346
+msgid "Using the window class from the app’s files"
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.py:348
+msgid "Window class removed"
+msgstr ""
+
+#: src/tarseer/ui/details_dialog.py:353
+msgid "Window Class Not Changed"
+msgstr ""
+
 #. the user cancelled an app chooser
-#: src/tarseer/ui/details_dialog.py:342
+#: src/tarseer/ui/details_dialog.py:369
 msgid "Could Not Open the Folder"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:351
+#: src/tarseer/ui/details_dialog.py:378
 #, python-brace-format
 msgid "Remove {name}?"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:352
+#: src/tarseer/ui/details_dialog.py:379
 #, python-brace-format
 msgid ""
 "This deletes {folder}, its previous version and its app grid entry.\n"
@@ -718,16 +751,16 @@ msgid ""
 "touched."
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:357
+#: src/tarseer/ui/details_dialog.py:384
 msgid "_Remove"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:374
+#: src/tarseer/ui/details_dialog.py:401
 #, python-brace-format
 msgid "{name} removed"
 msgstr ""
 
-#: src/tarseer/ui/details_dialog.py:381
+#: src/tarseer/ui/details_dialog.py:408
 #, python-brace-format
 msgid "Could Not Remove {name}"
 msgstr ""
